@@ -19,7 +19,7 @@ On Debian or Ubuntu that is `libwayland-dev libegl1 libxkbcommon0 pkg-config`. O
 
 ## Add the crate
 
-shellous is not published on crates.io yet. Depend on it from git:
+shellous is on [crates.io](https://crates.io/crates/shellous). Add it with `cargo add shellous`, or by hand:
 
 ```toml title="Cargo.toml"
 [package]
@@ -28,10 +28,16 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+shellous = "0.1"
+```
+
+To follow unreleased changes on `main`, depend on git instead:
+
+```toml
 shellous = { git = "https://github.com/shellous/shellous" }
 ```
 
-Pin a revision with `rev = "<commit>"` if you want reproducible builds.
+Pin a revision with `rev = "<commit>"` to keep such builds reproducible.
 
 ### Cargo features
 
@@ -44,7 +50,7 @@ Pin a revision with `rev = "<commit>"` if you want reproducible builds.
 A minimal build without the extras:
 
 ```toml
-shellous = { git = "https://github.com/shellous/shellous", default-features = false }
+shellous = { version = "0.1", default-features = false }
 ```
 
 ### The `shellous` command
@@ -52,7 +58,7 @@ shellous = { git = "https://github.com/shellous/shellous", default-features = fa
 Actions are triggered with the `shellous` command line tool from the `shellous-ipc` crate. Install it once:
 
 ```sh
-cargo install --git https://github.com/shellous/shellous shellous-ipc
+cargo install shellous-ipc
 ```
 
 This installs a binary named `shellous`. See [The shellous command](/ipc/cli/).

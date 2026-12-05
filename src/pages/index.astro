@@ -44,7 +44,7 @@ fn main() -> Result<(), shellous::Error> {
 }`;
 
 const cargo = `[dependencies]
-shellous = { git = "${repo}" }`;
+shellous = "0.1"`;
 
 const pill = `let is_active = memo(move || active.get() == Some(id));
 zstack()

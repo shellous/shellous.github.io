@@ -6,7 +6,7 @@ description: shellous msg runs actions in running shells; shellous list shows th
 The `shellous` binary (from the `shellous-ipc` crate) is how scripts and key bindings talk to running shells. Install it with:
 
 ```sh
-cargo install --git https://github.com/shellous/shellous shellous-ipc
+cargo install shellous-ipc
 ```
 
 ## Usage

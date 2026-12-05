@@ -14,7 +14,7 @@ cd my-bar
 
 ```toml title="Cargo.toml"
 [dependencies]
-shellous = { git = "https://github.com/shellous/shellous" }
+shellous = "0.1"
 ```
 
 ## 2. Pick a font
