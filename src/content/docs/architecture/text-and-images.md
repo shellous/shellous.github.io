@@ -1,0 +1,28 @@
+---
+title: Text and images
+description: Fonts, shaping and the glyph atlas; image decoding, scaling and memory.
+---
+
+## Text
+
+`shellous-text` is built on [`swash`](https://docs.rs/swash), a pure-Rust font engine.
+
+- **Fonts you load.** There is no system font lookup. `Font` is a cheap `Rc` handle; loading only checks the font's table directory, and glyphs are parsed when first used. The default font is per thread.
+- **Shaping.** Each line is shaped with the font's kerning (`kern` and GPOS) and standard ligatures. `\n` starts a new line; there is no wrapping. Glyphs are positioned in buffer pixels, and the measured size is reported in logical pixels.
+- **Atlas.** Glyphs are rasterized as 8-bit coverage, unhinted, into one shared 1024×1024 atlas per thread with shelf packing and 1 px padding. The cache is keyed by font, glyph and pixel size. When the atlas fills up, it is reset and refilled with what is on screen.
+
+The choice of font dominates a small shell's memory. A compact font with only the scripts you show is the best optimisation available. The examples use Satoshi Regular (49 KB).
+
+## Images
+
+`shellous-image` turns files into textures with as little memory as possible.
+
+- **Decode at display size.** `Image::open_scaled(path, size, fit)` reads the header first. A JPEG needed at half its size or less is decoded at reduced IDCT scale (1/2, 1/4 or 1/8) by `jpeg-decoder`, which is far faster than decoding at full size and scaling down. Pixels are premultiplied, then downscaled with area averaging (about 3× faster than a triangle filter).
+- **EXIF orientation** is applied.
+- **Limits:** 16384 px per side and 256 MiB per decode.
+- **VRAM only.** An `Image` is a handle into a registry. The renderer uploads the pixels the first time the image is drawn, then frees the CPU copy. When the last handle is dropped, the texture is freed on the next draw.
+- **Off the loop.** The crate starts no threads. Decoding is CPU-bound, so shells run it on the [worker pool](/reactivity/tasks/) with `resource` or `spawn_blocking`. `Image` is `Send`.
+
+Put together, a wallpaper costs its monitor's resolution and nothing in RAM once shown: a 4K file on a 1080p screen takes 8 MB of VRAM, not 33 MB. A thumbnail grid built with `on_visible` decodes only what is near the screen.
+
+Without the `decode` feature of `shellous-image` (the facade always enables it), images come from raw pixels only (`Image::from_rgba`).

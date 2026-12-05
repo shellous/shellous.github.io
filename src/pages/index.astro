@@ -1,0 +1,568 @@
+---
+import { Code } from 'astro:components';
+import BarDemo from '../components/BarDemo.svelte';
+import Features from '../components/Features.svelte';
+import '../styles/fonts.css';
+import '../styles/theme.css';
+
+const repo = 'https://github.com/shellous/shellous';
+const title = 'shellous: Wayland shells in Rust';
+const description =
+	'Build bars, panels, launchers and overlays for Wayland in Rust. Fine-grained reactivity, a GPU renderer that sleeps when idle, springs and tweens, services without threads.';
+
+// The crate-level example from crates/shellous/src/lib.rs.
+const hello = `use shellous::{Align, Animate, App, Layer, LayerAnchor, LayerConfig, Rgba, Size, rect, row, signal, text};
+
+fn main() -> Result<(), shellous::Error> {
+    App::new()?
+        .per_output(
+            |_| {
+                LayerConfig::builder("bar")
+                    .layer(Layer::Top)
+                    .anchor(LayerAnchor::HORIZONTAL | LayerAnchor::TOP)
+                    .size(Size::new(0, 32))
+                    .exclusive_zone(32)
+            },
+            |_output| {
+                let hovered = signal(false);
+                row()
+                    .padding((8, 4))
+                    .align(Align::Center)
+                    .background(Rgba::hex(0x1e1e2eff))
+                    .child(text("hello"))
+                    .child(
+                        rect()
+                            .size(20, 20)
+                            .radius((move || if hovered.get() { 10 } else { 4 }).spring())
+                            .background(Rgba::hex(0x89b4faff))
+                            .on_hover(move |h| hovered.set(h)),
+                    )
+            },
+        )
+        .run()?;
+    Ok(())
+}`;
+
+const cargo = `[dependencies]
+shellous = { git = "${repo}" }`;
+
+const pill = `let is_active = memo(move || active.get() == Some(id));
+zstack()
+    .width((move || if is_active.get() { 36 } else { 20 }).spring())
+    .background((move || if is_active.get() { ACCENT } else { SURFACE }).animate(motion::NORMAL))
+    .on_click(move || wm.focus_workspace(id))`;
+
+const features = [
+	{
+		label: 'Reactivity',
+		title: 'Built once, updated in place',
+		body: 'Views run a single time. A signal change updates exactly the props bound to it: no virtual DOM, no rebuild, no diffing.',
+		code: 'text(move || format!("{}%", battery.percent().get()))',
+		href: '/reactivity/signals/',
+	},
+	{
+		label: 'Idle',
+		title: 'An idle shell never wakes up',
+		body: 'No polling, no timeouts, no idle frames. Compositor events, kernel notifications and your own timers are the only wakeups.',
+		code: 'app.run()  // blocks while there is nothing to do',
+		href: '/architecture/overview/#what-stays-idle',
+	},
+	{
+		label: 'Rendering',
+		title: 'Only the pixels that changed',
+		body: 'EGL and GLES 3.0, one instanced draw call of SDF quads, per-node damage and buffer age. Crisp at fractional scales.',
+		code: 'eglSwapBuffersWithDamage',
+		href: '/architecture/rendering/',
+	},
+	{
+		label: 'Animation',
+		title: 'Motion where the value is defined',
+		body: 'Springs and tweens on any number, color, radius or length. In-between frames never touch the reactive graph.',
+		code: '(move || if open.get() { 36 } else { 20 }).spring()',
+		href: '/animation/transitions/',
+	},
+	{
+		label: 'Services',
+		title: 'System state as signals',
+		body: 'Workspaces, windows and battery, read from sockets and uevents in the main loop. No threads, no D-Bus, no polling.',
+		code: 'wm.active_workspace_on(output)',
+		href: '/services/overview/',
+	},
+	{
+		label: 'IPC',
+		title: 'Actions, not global hotkeys',
+		body: 'A shell offers named actions; users bind keys in their compositor. Works on Hyprland, Sway, river, niri and more.',
+		code: 'shellous msg wallpapers next',
+		href: '/ipc/actions/',
+	},
+];
+
+const crates = [
+	['shellous', 'App, surfaces, tasks, actions'],
+	['reactive', 'signals, memos, effects'],
+	['ui', 'views, layout, animation'],
+	['wayland', 'layer-shell, input, scale'],
+	['gfx', 'EGL, instanced quads'],
+	['text', 'swash shaping, glyph atlas'],
+	['image', 'decode at display size'],
+	['compositor', 'Hyprland backend'],
+	['battery', 'sysfs + uevents'],
+	['ipc', 'socket + shellous msg'],
+];
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:type" content="website" />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<link rel="preload" href="/fonts/Satoshi-Variable.woff2" as="font" type="font/woff2" crossorigin />
+		<meta name="color-scheme" content="dark light" />
+		{/* Same storage key as Starlight's theme picker, applied before paint. */}
+		<script is:inline>
+			(() => {
+				const stored = localStorage.getItem('starlight-theme');
+				const theme = stored || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+				document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
+			})();
+		</script>
+	</head>
+	<body>
+		<a class="skip" href="#main">Skip to content</a>
+		<header class="top wrap">
+			<a class="brand" href="/" aria-label="shellous home">
+				<img src="/favicon.svg" alt="" width="28" height="28" />
+				<span>shellous</span>
+			</a>
+			<nav aria-label="Main">
+				<a href="/start/introduction/">Docs</a>
+				<a href="/examples/bar/">Examples</a>
+				<a href="/api/shellous/index.html">API</a>
+				<a href={repo} class="gh">GitHub</a>
+				<button class="theme" type="button" aria-label="Toggle light and dark theme" title="Toggle theme">
+					<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"
+						><path fill="currentColor" d="M12 3a9 9 0 1 0 0 18V3Z"></path><circle
+							cx="12"
+							cy="12"
+							r="8.25"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.5"></circle></svg
+					>
+				</button>
+			</nav>
+		</header>
+
+		<main id="main">
+			<section class="hero wrap">
+				<p class="eyebrow">Rust · Wayland · v0.1</p>
+				<h1>Wayland shells in Rust,<br /><em>reactive to the pixel.</em></h1>
+				<p class="lede">
+					shellous is a framework for bars, panels, launchers, wallpapers and overlays. Describe surfaces with small
+					builders, bind them to signals, and let a GPU renderer redraw only what changed. Then it sleeps.
+				</p>
+				<div class="actions">
+					<a class="btn primary" href="/start/quick-start/">Get started</a>
+					<a class="btn" href="/start/introduction/">Read the docs</a>
+					<a class="btn ghost" href={repo}>Source ↗</a>
+				</div>
+			</section>
+
+			<section class="wrap demo-section" aria-labelledby="demo-title">
+				<div class="section-head">
+					<h2 id="demo-title">The example bar, in your browser</h2>
+					<p>
+						A replica of <a href="/examples/bar/"><code>examples/bar.rs</code></a>. Each control maps to the shellous
+						call that does the same thing on the desktop.
+					</p>
+				</div>
+				<BarDemo client:visible />
+				<div class="snippet">
+					<span class="caption">One workspace pill: a per-item memo, a spring and a tween.</span>
+					<Code code={pill} lang="rust" themes={{ light: 'github-light-default', dark: 'github-dark-default' }} defaultColor={false} />
+				</div>
+			</section>
+
+			<section class="wrap" aria-labelledby="features-title">
+				<div class="section-head">
+					<h2 id="features-title">Small at rest. Precise in motion.</h2>
+					<p>Each change costs what it touches, and nothing at all when nothing happens.</p>
+				</div>
+				<Features items={features} />
+			</section>
+
+			<section class="wrap quick" aria-labelledby="quick-title">
+				<div class="section-head">
+					<h2 id="quick-title">Quick start</h2>
+					<p>A bar on every monitor with a springy hover, in one file.</p>
+				</div>
+				<ol class="steps">
+					<li>
+						<span class="step">Add the dependency</span>
+						<Code code={cargo} lang="toml" themes={{ light: 'github-light-default', dark: 'github-dark-default' }} defaultColor={false} />
+					</li>
+					<li>
+						<span class="step">Write <code>src/main.rs</code></span>
+						<Code code={hello} lang="rust" themes={{ light: 'github-light-default', dark: 'github-dark-default' }} defaultColor={false} />
+					</li>
+					<li>
+						<span class="step">Run it under a Wayland compositor</span>
+						<Code code="cargo run" lang="sh" themes={{ light: 'github-light-default', dark: 'github-dark-default' }} defaultColor={false} />
+					</li>
+				</ol>
+				<p class="note">
+					Text needs a font you load yourself; the <a href="/start/quick-start/">full quick start</a> adds one, a clock
+					and more. Requirements and features are on the <a href="/start/installation/">installation</a> page.
+				</p>
+			</section>
+
+			<section class="wrap" aria-labelledby="arch-title">
+				<div class="section-head">
+					<h2 id="arch-title">Small crates, one facade</h2>
+					<p>
+						Use <code>shellous</code> for everything, or any layer on its own. <a href="/architecture/overview/"
+							>Architecture →</a
+						>
+					</p>
+				</div>
+				<ul class="crates">
+					{
+						crates.map(([name, what]) => (
+							<li>
+								<span class="crate">{name === 'shellous' ? name : `shellous-${name}`}</span>
+								<span class="what">{what}</span>
+							</li>
+						))
+					}
+				</ul>
+			</section>
+		</main>
+
+		<footer class="wrap foot">
+			<span>shellous is MIT licensed.</span>
+			<span>Set in <a href="/fonts/Satoshi-LICENSE.txt">Satoshi</a> by Indian Type Foundry.</span>
+			<span><a href={repo}>GitHub</a> · <a href="/start/introduction/">Docs</a> · <a href="/api/shellous/index.html">API</a></span>
+		</footer>
+
+		<script is:inline>
+			document.querySelector('.theme')?.addEventListener('click', () => {
+				const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+				document.documentElement.dataset.theme = next;
+				localStorage.setItem('starlight-theme', next);
+			});
+		</script>
+	</body>
+</html>
+
+<style is:global>
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+	html {
+		color-scheme: dark;
+		-webkit-text-size-adjust: 100%;
+	}
+	html[data-theme='light'] {
+		color-scheme: light;
+	}
+	body {
+		margin: 0;
+		background: var(--sh-bg);
+		color: var(--sh-ink);
+		font-family: 'Satoshi', system-ui, sans-serif;
+		font-size: 1.0625rem;
+		line-height: 1.6;
+		-webkit-font-smoothing: antialiased;
+	}
+	a {
+		color: var(--sh-accent);
+		text-underline-offset: 0.2em;
+		text-decoration-thickness: 1px;
+	}
+	code {
+		font-family: var(--sl-font-mono);
+		font-size: 0.875em;
+	}
+	.astro-code {
+		margin: 0;
+		padding: 1rem 1.15rem;
+		border-radius: var(--sh-radius);
+		border: 1px solid var(--sh-line);
+		font-size: 0.82rem;
+		line-height: 1.65;
+		overflow-x: auto;
+		background-color: var(--sh-raised) !important;
+	}
+	.astro-code,
+	.astro-code span {
+		color: var(--shiki-dark);
+	}
+	[data-theme='light'] .astro-code {
+		background-color: var(--sh-raised) !important;
+	}
+	[data-theme='light'] .astro-code,
+	[data-theme='light'] .astro-code span {
+		color: var(--shiki-light);
+	}
+	.astro-code code {
+		font-size: inherit;
+	}
+</style>
+
+<style>
+	.wrap {
+		width: min(72rem, 100% - 2rem);
+		margin-inline: auto;
+	}
+	.skip {
+		position: absolute;
+		left: -999px;
+	}
+	.skip:focus {
+		left: 1rem;
+		top: 1rem;
+		z-index: 10;
+		background: var(--sh-bg);
+		padding: 0.5rem 1rem;
+	}
+
+	.top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		height: 4.5rem;
+	}
+	.brand img {
+		border-radius: 22%;
+	}
+	.brand {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		font-weight: 700;
+		font-size: 1.2rem;
+		letter-spacing: -0.02em;
+		color: var(--sh-ink);
+		text-decoration: none;
+	}
+	nav {
+		display: flex;
+		align-items: center;
+		gap: clamp(0.75rem, 2.5vw, 1.75rem);
+		font-size: 0.95rem;
+		font-weight: 500;
+	}
+	nav a {
+		color: var(--sl-color-gray-2);
+		text-decoration: none;
+	}
+	nav a:hover {
+		color: var(--sh-ink);
+	}
+	.theme {
+		display: grid;
+		place-items: center;
+		width: 2rem;
+		height: 2rem;
+		padding: 0;
+		border: 1px solid var(--sh-line);
+		border-radius: 999px;
+		background: transparent;
+		color: var(--sl-color-gray-2);
+		cursor: pointer;
+	}
+	.theme:hover {
+		color: var(--sh-ink);
+	}
+
+	.hero {
+		padding-block: clamp(3rem, 10vw, 7.5rem) clamp(2.5rem, 7vw, 5rem);
+	}
+	.eyebrow,
+	.caption,
+	.step {
+		font-size: 0.75rem;
+		font-weight: 600;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--sh-muted);
+	}
+	.eyebrow {
+		margin: 0 0 1.25rem;
+	}
+	h1 {
+		margin: 0;
+		font-size: clamp(2.4rem, 1.2rem + 5.4vw, 5.25rem);
+		line-height: 1.02;
+		letter-spacing: -0.035em;
+		font-weight: 700;
+		max-width: 16ch;
+	}
+	h1 em {
+		font-style: italic;
+		font-weight: 400;
+		color: var(--sh-accent);
+	}
+	.lede {
+		margin: 1.75rem 0 0;
+		max-width: 38rem;
+		font-size: clamp(1.05rem, 1rem + 0.35vw, 1.25rem);
+		color: var(--sl-color-gray-2);
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-top: 2.25rem;
+	}
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		height: 2.75rem;
+		padding: 0 1.3rem;
+		border-radius: 999px;
+		border: 1px solid var(--sh-line);
+		font-weight: 600;
+		font-size: 0.95rem;
+		color: var(--sh-ink);
+		text-decoration: none;
+		transition:
+			border-color 0.15s,
+			background-color 0.15s;
+	}
+	.btn:hover {
+		border-color: var(--sl-color-gray-4);
+	}
+	.btn.primary {
+		background: var(--sh-accent);
+		border-color: var(--sh-accent);
+		color: var(--sh-bg);
+	}
+	.btn.primary:hover {
+		background: var(--sl-color-accent-high);
+		border-color: var(--sl-color-accent-high);
+	}
+	[data-theme='light'] .btn.primary:hover {
+		color: var(--sh-bg);
+	}
+	.btn.ghost {
+		border-color: transparent;
+		color: var(--sl-color-gray-2);
+	}
+
+	section {
+		padding-block: clamp(2.5rem, 6vw, 4.5rem);
+	}
+	.section-head {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+		gap: 0.5rem 3rem;
+		align-items: end;
+		margin-bottom: 1.75rem;
+		padding-top: 1.75rem;
+		border-top: 1px solid var(--sh-line);
+	}
+	h2 {
+		margin: 0;
+		font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.4rem);
+		line-height: 1.1;
+		letter-spacing: -0.025em;
+		font-weight: 700;
+	}
+	.section-head p {
+		margin: 0;
+		color: var(--sl-color-gray-2);
+		max-width: 34rem;
+	}
+
+	.snippet {
+		display: grid;
+		gap: 0.6rem;
+		margin-top: 1.75rem;
+	}
+
+	.steps {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 1.5rem;
+		counter-reset: step;
+	}
+	.steps li {
+		display: grid;
+		gap: 0.6rem;
+		counter-increment: step;
+	}
+	.step::before {
+		content: counter(step, decimal-leading-zero) ' · ';
+		color: var(--sh-accent);
+	}
+	.step code {
+		text-transform: none;
+		letter-spacing: 0;
+	}
+	.note {
+		margin: 1.5rem 0 0;
+		color: var(--sh-muted);
+		font-size: 0.95rem;
+	}
+
+	.crates {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr));
+		gap: 0.6rem;
+	}
+	.crates li {
+		display: grid;
+		gap: 0.15rem;
+		padding: 0.85rem 1rem;
+		border: 1px solid var(--sh-line);
+		border-radius: var(--sh-radius);
+	}
+	.crates li:first-child {
+		border-color: var(--sh-accent);
+	}
+	.crate {
+		font-family: var(--sl-font-mono);
+		font-size: 0.85rem;
+		font-weight: 600;
+	}
+	.what {
+		font-size: 0.85rem;
+		color: var(--sh-muted);
+	}
+
+	.foot {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 2rem;
+		justify-content: space-between;
+		padding-block: 2rem 3rem;
+		margin-top: 2rem;
+		border-top: 1px solid var(--sh-line);
+		font-size: 0.875rem;
+		color: var(--sh-muted);
+	}
+	.foot a {
+		color: inherit;
+	}
+
+	@media (max-width: 34rem) {
+		nav .gh {
+			display: none;
+		}
+	}
+</style>

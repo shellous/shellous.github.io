@@ -1,0 +1,180 @@
+/*
+ * shellous: one palette for the landing page and the docs.
+ * Warm paper and ink, one coral accent. Dark is the default, as in Starlight;
+ * [data-theme='light'] switches.
+ */
+:root {
+	--sl-font: 'Satoshi';
+	--sl-font-mono: ui-monospace, 'JetBrains Mono', 'Cascadia Code', 'SF Mono', Menlo, monospace;
+
+	/* dark */
+	--sl-color-white: hsl(36 30% 96%);
+	--sl-color-gray-1: hsl(34 14% 88%);
+	--sl-color-gray-2: hsl(32 8% 76%);
+	--sl-color-gray-3: hsl(30 5% 56%);
+	--sl-color-gray-4: hsl(30 4% 38%);
+	--sl-color-gray-5: hsl(30 5% 22%);
+	--sl-color-gray-6: hsl(30 6% 13%);
+	--sl-color-black: hsl(30 8% 8%);
+
+	--sl-color-accent-low: hsl(12 45% 18%);
+	--sl-color-accent: hsl(13 80% 60%);
+	--sl-color-accent-high: hsl(16 95% 80%);
+
+	--sl-color-bg-nav: var(--sl-color-black);
+	--sl-color-bg-sidebar: var(--sl-color-black);
+	--sl-color-hairline: hsl(30 6% 16%);
+	--sl-color-hairline-light: hsl(30 5% 22%);
+
+	--sl-text-h1: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
+	--sl-line-height-headings: 1.12;
+
+	/* shared with the landing page */
+	--sh-bg: var(--sl-color-black);
+	--sh-ink: var(--sl-color-white);
+	--sh-muted: var(--sl-color-gray-3);
+	--sh-line: var(--sl-color-hairline);
+	--sh-raised: var(--sl-color-gray-6);
+	--sh-accent: var(--sl-color-accent);
+	--sh-radius: 0.75rem;
+}
+
+:root[data-theme='light'] {
+	--sl-color-white: hsl(30 12% 9%);
+	--sl-color-gray-1: hsl(30 9% 16%);
+	--sl-color-gray-2: hsl(30 6% 26%);
+	--sl-color-gray-3: hsl(30 5% 42%);
+	--sl-color-gray-4: hsl(32 6% 60%);
+	--sl-color-gray-5: hsl(34 12% 82%);
+	--sl-color-gray-6: hsl(36 22% 92%);
+	--sl-color-gray-7: hsl(38 30% 95%);
+	--sl-color-black: hsl(40 33% 97%);
+
+	--sl-color-accent-low: hsl(16 90% 90%);
+	--sl-color-accent: hsl(12 72% 50%);
+	--sl-color-accent-high: hsl(10 70% 33%);
+
+	--sl-color-hairline: hsl(34 16% 87%);
+	--sl-color-hairline-light: hsl(34 14% 82%);
+}
+
+/* ---- docs refinements ---- */
+
+.sl-markdown-content h1,
+.sl-markdown-content h2,
+.sl-markdown-content h3,
+h1#_top {
+	font-weight: 700;
+	letter-spacing: -0.02em;
+}
+.sl-markdown-content h2 {
+	font-size: var(--sl-text-2xl);
+	padding-top: 0.5rem;
+}
+.sl-markdown-content h3 {
+	font-size: var(--sl-text-xl);
+}
+
+.site-title {
+	color: var(--sl-color-white);
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	font-size: var(--sl-text-xl);
+}
+
+.sl-markdown-content :not(pre) > code {
+	font-size: 0.875em;
+	padding: 0.1em 0.35em;
+	border-radius: 0.3em;
+	background: var(--sl-color-gray-6);
+	border: 1px solid var(--sl-color-hairline);
+}
+
+.sl-markdown-content table {
+	font-size: var(--sl-text-sm);
+}
+
+.sl-markdown-content a {
+	text-underline-offset: 0.2em;
+	text-decoration-thickness: 1px;
+}
+
+/* sidebar: quieter group labels */
+nav.sidebar .large {
+	font-size: var(--sl-text-xs);
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	font-weight: 600;
+	color: var(--sl-color-gray-3);
+}
+
+.api-cta {
+	display: inline-block;
+	margin-block: 0.5rem 1rem;
+	padding: 0.6rem 1rem;
+	border-radius: 999px;
+	background: var(--sl-color-accent);
+	color: var(--sl-color-black) !important;
+	font-weight: 600;
+	text-decoration: none !important;
+}
+.api-cta code {
+	background: transparent !important;
+	border: 0 !important;
+	color: inherit;
+}
+
+.site-title img {
+	border-radius: 22%;
+}
+
+/*
+ * Docs layout: a narrow "On this page" column and a wider reading column.
+ * Starlight sizes the table of contents like the left sidebar (18.75rem);
+ * these unlayered rules win over its layered defaults.
+ */
+:root {
+	--sh-toc-width: 12.5rem;
+	--sl-content-width: 52rem;
+}
+@media (min-width: 72rem) {
+	.right-sidebar-container {
+		width: var(--sh-toc-width);
+		flex: none;
+	}
+	[data-has-sidebar][data-has-toc] .main-pane {
+		--sl-content-margin-inline: auto;
+		width: calc(100% - var(--sh-toc-width));
+	}
+	.right-sidebar-panel {
+		padding: 1.25rem 0.75rem 1rem 1rem;
+	}
+	.right-sidebar-panel .sl-container {
+		/* .right-sidebar is position: fixed, so 100% would mean the viewport. */
+		width: calc(var(--sh-toc-width) - 1.75rem);
+		max-width: none;
+	}
+	.right-sidebar-panel h2 {
+		font-size: var(--sl-text-xs);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: var(--sl-color-gray-3);
+	}
+	.right-sidebar-panel a {
+		line-height: 1.35;
+		overflow-wrap: break-word;
+		padding-block: 0.2rem;
+	}
+}
+/* Keep the search box aligned with the reading column (Starlight's header
+   math assumes a TOC as wide as the left sidebar). */
+@media (min-width: 50rem) {
+	:root[data-has-toc] .header {
+		--__main-column-fr: calc(
+			(
+					100% + var(--__sidebar-pad, 0rem) - var(--sh-toc-width) - 2 * var(--sl-nav-pad-x) -
+						var(--sl-content-inline-start, 0rem) - var(--sl-content-width)
+				) / 2
+		);
+	}
+}

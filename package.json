@@ -1,0 +1,20 @@
+{
+  "name": "shellous-website",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.9.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/build-api.mjs",
+    "build:site": "astro build",
+    "build:api": "node scripts/build-api.mjs",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.2",
+    "@astrojs/svelte": "^9.1.6",
+    "astro": "^7.4.14",
+    "sharp": "^0.35.6",
+    "svelte": "^5.60.2"
+  }
+}

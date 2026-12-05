@@ -1,0 +1,70 @@
+---
+title: Signals
+description: Reactive state that views, memos and effects subscribe to automatically.
+---
+
+Fine-grained reactivity is the core of shellous. **Signals** hold state, **memos** derive and cache it, **effects** react to it, and **observers** let non-`'static` code like the renderer subscribe. A change reruns only the effects that read the changed value, and only if a value they depend on really changed. There is no view rebuild and no diffing.
+
+```rust
+use shellous::{effect, memo, signal};
+
+let workspace = signal(1);
+let label = memo(move || format!("ws {}", workspace.get()));
+effect(move || println!("{}", label.get())); // prints "ws 1"
+workspace.set(2);                              // prints "ws 2"
+workspace.set(2);                              // label unchanged: prints nothing
+```
+
+## Creating and reading
+
+```rust
+pub fn signal<T: 'static>(value: T) -> Signal<T>
+```
+
+A `Signal<T>` is `Copy`, so closures capture it by value. There is no `Rc`, no `.clone()` dance. **Reading inside an effect, memo or bound closure subscribes it.**
+
+| Method | |
+| --- | --- |
+| `get()` | Clone of the value, tracked. Needs `T: Clone`. |
+| `with(\|v\| ..)` | Borrow the value, tracked. Use it for large values: `names.with(\|n\| n.len())`. |
+| `get_untracked()`, `with_untracked(..)` | Read without subscribing. |
+
+Writing the same signal inside its own `with` closure panics, because the value is borrowed.
+
+## Writing
+
+| Method | |
+| --- | --- |
+| `set(value)` | Replace and notify subscribers, **even if the value is equal**. |
+| `set_if_changed(value) -> bool` | Notify only if the new value differs (`T: PartialEq`). Returns whether it changed. |
+| `update(\|v\| ..)` | Mutate in place, then notify: `count.update(\|n\| *n += 1)`. |
+
+```rust
+let open = signal(false);
+open.update(|o| *o = !*o);    // toggle
+open.set_if_changed(true);    // no-op if already open
+```
+
+Writes from event sources, actions, task callbacks and input handlers are **batched** by shellous: each effect runs at most once per wakeup, however many signals it reads changed.
+
+## Read-only handles
+
+`signal.read_only()` (or `ReadSignal::from(signal)`) gives a `ReadSignal<T>`: the same reads, no writes. Services hand out `ReadSignal`s, so only the service writes its state. Each `each` item view receives its item as a `ReadSignal`.
+
+## Subscribing without an effect
+
+```rust
+pub fn subscribe(&self, f: impl FnMut(&T) + 'static) -> Binding
+```
+
+`subscribe` calls `f` with the value now and after every change, untracked. It is cheaper than an effect that reads the signal: the dependency is fixed, so a change is one call with no dependency bookkeeping. `Signal`, `ReadSignal` and `Memo` all have it. This is what a prop bound directly to a signal uses internally.
+
+## Lifetime
+
+Signals belong to the reactive **owner** that was current when they were created: a view, an `each` item, an effect run. They are disposed with it. A signal created at the top of `main` has no owner and lives for the whole program. That is the right place for state shared between surfaces, like a clock or a selection that must survive a popup closing.
+
+`is_alive()` tells whether a signal still exists, and `dispose()` removes it early. **Reading or writing a disposed signal panics.** See [Ownership](/reactivity/ownership/).
+
+## Threading
+
+The reactive graph is single-threaded: each thread has its own graph, and handles are `!Send`. Work on other threads goes through [tasks](/reactivity/tasks/), whose results are delivered back on the loop thread, where they can write signals.

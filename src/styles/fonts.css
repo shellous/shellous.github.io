@@ -1,0 +1,16 @@
+/* Satoshi by Indian Type Foundry (ITF Free Font License, see /fonts/Satoshi-LICENSE.txt).
+   The same face shellous uses in its examples. */
+@font-face {
+	font-family: 'Satoshi';
+	src: url('/fonts/Satoshi-Variable.woff2') format('woff2');
+	font-weight: 300 900;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'Satoshi';
+	src: url('/fonts/Satoshi-VariableItalic.woff2') format('woff2');
+	font-weight: 300 900;
+	font-style: italic;
+	font-display: swap;
+}

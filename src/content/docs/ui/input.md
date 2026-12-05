@@ -1,0 +1,146 @@
+---
+title: Input
+description: Clicks, hover, keyboard, scrolling, visibility, and scrolling containers.
+---
+
+Handlers are attached to elements. Pointer input is routed to the node under the pointer. Keys go to the focused surface's view.
+
+## Pointer
+
+```rust
+pub fn on_click(self, f: impl Fn() + 'static) -> Self
+pub fn on_hover(self, f: impl Fn(bool) + 'static) -> Self
+```
+
+- **`on_click`** is called on a left click (press) inside the node, unless a child with its own handler took it: the topmost node with a handler wins.
+- **`on_hover`** is called with `true` when the pointer enters the node and `false` when it leaves. Entering a child keeps the parent hovered.
+
+```rust
+use shellous::{Animate, Rgba, motion, rect, signal};
+
+let hovered = signal(false);
+rect()
+    .size(80, 24)
+    .radius(8)
+    .background((move || if hovered.get() { Rgba::hex(0x45475aff) } else { Rgba::hex(0x313244ff) }).animate(motion::FAST))
+    .on_hover(move |h| hovered.set(h))
+    .on_click(move || println!("clicked"));
+```
+
+The compositor draws the cursor (via `wp_cursor_shape_v1`), so shells need no cursor theme.
+
+## Keyboard
+
+```rust
+pub fn on_key(self, f: impl Fn(&KeyEvent) -> bool + 'static) -> Self
+```
+
+Called with keys typed while the surface has keyboard focus. Focus depends on the surface's [`KeyboardInteractivity`](/concepts/surfaces/#keyboard-interactivity). Return `true` when the key was used: it then goes no further. Keys reach handlers children first, later siblings before earlier ones, and the root last.
+
+Presses, repeats and releases all arrive, and most handlers act on `is_down()` (pressed or repeated) only. Key repeat is done by shellous at the rate and delay the compositor asks for.
+
+```rust
+use shellous::{Keysym, row, signal};
+
+let selected = signal(0usize);
+let grid = row().on_key(move |key| {
+    if !key.is_down() {
+        return false;
+    }
+    match key.keysym {
+        Keysym::Left | Keysym::h => selected.update(|i| *i = i.saturating_sub(1)),
+        Keysym::Right | Keysym::l => selected.update(|i| *i += 1),
+        _ => return false,
+    }
+    true
+});
+```
+
+`KeyEvent` has these fields:
+
+| Field | Type | |
+| --- | --- | --- |
+| `keysym` | `Keysym` | The xkb keysym, such as `Keysym::Return`, `Keysym::a`, `Keysym::Escape` |
+| `code` | `u32` | The evdev key code |
+| `text` | `Option<String>` | Text the key types, for text input |
+| `modifiers` | `Modifiers` | `shift`, `ctrl`, `alt`, `logo`, `caps_lock`, `num_lock` |
+| `state` | `KeyState` | `Pressed`, `Repeated` or `Released` |
+| `repeats` | `bool` | Whether this key repeats when held |
+
+Without `libxkbcommon` on the system, keys still arrive, with `Keysym::NoSymbol` and no text.
+
+## Scroll wheel and touchpad
+
+```rust
+pub fn on_scroll(self, f: impl Fn(&ScrollEvent) -> bool + 'static) -> Self
+```
+
+Called when the wheel or touchpad scrolls over the node, before anything inside a scrolling ancestor moves. Return `true` when used. Deeper nodes get it first.
+
+`ScrollEvent { dx, dy, wheel }`: positive `dy` scrolls down and positive `dx` scrolls right. A mouse wheel moves 15 units per notch (`wheel: true`); a touchpad reports logical pixels of finger motion.
+
+```rust
+use shellous::{row, signal, text};
+
+let volume = signal(50i32);
+let widget = row()
+    .on_scroll(move |s| {
+        volume.update(|v| *v = (*v - s.dy.signum() as i32 * 5).clamp(0, 100));
+        true
+    })
+    .child(text(move || format!("{}%", volume.get())));
+```
+
+## Scrolling
+
+```rust
+pub fn scroll_y(self, offset: Signal<f32>) -> Self
+pub fn scroll_x(self, offset: Signal<f32>) -> Self
+pub fn scroll_into_view<M>(self, when: impl IntoBind<bool, M>) -> Self
+```
+
+`scroll_y(offset)` scrolls the children vertically, `offset` logical pixels from the top. The wheel and touchpad move it, and you can set the signal yourself to scroll (it is kept within range when drawn). Changes glide to the new value with a snappy spring, and touchpad flings continue kinetically. The children are clipped to the box.
+
+**Give a scrolling box a height** (`fill()`, `pct`, pixels). On the axis it scrolls, its content takes no room, so a long list never makes the box or its parent grow. Nested scrolling boxes hand the wheel outward once they reach an end. A box that scrolls only sideways also takes the vertical wheel.
+
+```rust
+use shellous::{column, fill, rect, signal, text};
+
+let offset = signal(0.0);
+let list = column()
+    .height(fill())
+    .scroll_y(offset)
+    .children((0..100).map(|i| text(format!("item {i}"))));
+
+// Keyboard selection that keeps the selected row on screen.
+let (offset, selected) = (signal(0.0), signal(0usize));
+let list = column().height(fill()).scroll_y(offset).children(
+    (0..100).map(|i| rect().height(40).scroll_into_view(move || selected.get() == i)),
+);
+```
+
+`scroll_into_view(when)` moves the nearest scrolling ancestor whenever `when` turns true. It moves as little as needed and keeps the ancestor's padding as a margin.
+
+## Visibility
+
+```rust
+pub fn on_visible(self, f: impl Fn(Visible) + 'static) -> Self
+```
+
+Called with where the node is relative to what can be seen, after the frame that changed it, and once after the first frame. `Visible { near, size }`:
+
+- `near` is true when the node is on screen or within half the visible area of it. It turns false only past twice that distance, so scrolling back and forth near the edge does not flip it.
+- `size` is the node's size in **buffer pixels** (layout size times surface scale): the size to decode an image at to show it sharply.
+
+This is how you load things only while they could be seen, at the size they are shown:
+
+```rust
+use shellous::{Size, image, signal};
+
+let wanted = signal(None::<Size>);
+let thumb = image(None).size(224, 126).on_visible(move |v| wanted.set(v.near.then_some(v.size)));
+// A worker decodes the file at `wanted` while it is `Some`, and the
+// image is dropped (freeing it) when it turns `None`.
+```
+
+See [Images](/ui/images/) and the [wallpaper example](/examples/wallpaper/) for the full pattern.
