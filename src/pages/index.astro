@@ -2,6 +2,7 @@
 import { Code } from 'astro:components';
 import BarDemo from '../components/BarDemo.svelte';
 import Features from '../components/Features.svelte';
+import { crateExample, requirement, shellous } from '../plugins/shellous-source.mjs';
 import '../styles/fonts.css';
 import '../styles/theme.css';
 
@@ -10,41 +11,12 @@ const title = 'shellous: Wayland shells in Rust';
 const description =
 	'Build bars, panels, launchers and overlays for Wayland in Rust. Fine-grained reactivity, a GPU renderer that sleeps when idle, springs and tweens, services without threads.';
 
-// The crate-level example from crates/shellous/src/lib.rs.
-const hello = `use shellous::{Align, Animate, App, Layer, LayerAnchor, LayerConfig, Rgba, Size, rect, row, signal, text};
-
-fn main() -> Result<(), shellous::Error> {
-    App::new()?
-        .per_output(
-            |_| {
-                LayerConfig::builder("bar")
-                    .layer(Layer::Top)
-                    .anchor(LayerAnchor::HORIZONTAL | LayerAnchor::TOP)
-                    .size(Size::new(0, 32))
-                    .exclusive_zone(32)
-            },
-            |_output| {
-                let hovered = signal(false);
-                row()
-                    .padding((8, 4))
-                    .align(Align::Center)
-                    .background(Rgba::hex(0x1e1e2eff))
-                    .child(text("hello"))
-                    .child(
-                        rect()
-                            .size(20, 20)
-                            .radius((move || if hovered.get() { 10 } else { 4 }).spring())
-                            .background(Rgba::hex(0x89b4faff))
-                            .on_hover(move |h| hovered.set(h)),
-                    )
-            },
-        )
-        .run()?;
-    Ok(())
-}`;
-
+// From the documented shellous release (see src/plugins/shellous-source.mjs).
+const { version, crates } = shellous();
+// The crate-level example of the facade's src/lib.rs, as rustdoc shows it.
+const hello = crateExample();
 const cargo = `[dependencies]
-shellous = "0.1"`;
+shellous = "${requirement(version)}"`;
 
 const pill = `let is_active = memo(move || active.get() == Some(id));
 zstack()
@@ -97,18 +69,6 @@ const features = [
 	},
 ];
 
-const crates = [
-	['shellous', 'App, surfaces, tasks, actions'],
-	['reactive', 'signals, memos, effects'],
-	['ui', 'views, layout, animation'],
-	['wayland', 'layer-shell, input, scale'],
-	['gfx', 'EGL, instanced quads'],
-	['text', 'swash shaping, glyph atlas'],
-	['image', 'decode at display size'],
-	['compositor', 'Hyprland backend'],
-	['battery', 'sysfs + uevents'],
-	['ipc', 'socket + shellous msg'],
-];
 ---
 
 <!doctype html>
@@ -143,7 +103,7 @@ const crates = [
 			<nav aria-label="Main">
 				<a href="/start/introduction/">Docs</a>
 				<a href="/examples/bar/">Examples</a>
-				<a href="/api/shellous/index.html">API</a>
+				<a href="https://docs.rs/shellous">API</a>
 				<a href={repo} class="gh">GitHub</a>
 				<button class="theme" type="button" aria-label="Toggle light and dark theme" title="Toggle theme">
 					<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"
@@ -161,7 +121,7 @@ const crates = [
 
 		<main id="main">
 			<section class="hero wrap">
-				<p class="eyebrow">Rust · Wayland · v0.1</p>
+				<p class="eyebrow">Rust · Wayland · v{version}</p>
 				<h1>Wayland shells in Rust,<br /><em>reactive to the pixel.</em></h1>
 				<p class="lede">
 					shellous is a framework for bars, panels, launchers, wallpapers and overlays. Describe surfaces with small
@@ -233,10 +193,10 @@ const crates = [
 				</div>
 				<ul class="crates">
 					{
-						crates.map(([name, what]) => (
+						crates.map((c) => (
 							<li>
-								<span class="crate">{name === 'shellous' ? name : `shellous-${name}`}</span>
-								<span class="what">{what}</span>
+								<a class="crate" href={`https://docs.rs/${c.name}`}>{c.name}</a>
+								<span class="what">{c.description}</span>
 							</li>
 						))
 					}
@@ -247,7 +207,7 @@ const crates = [
 		<footer class="wrap foot">
 			<span>shellous is MIT licensed.</span>
 			<span>Set in <a href="/fonts/Satoshi-LICENSE.txt">Satoshi</a> by Indian Type Foundry.</span>
-			<span><a href={repo}>GitHub</a> · <a href="/start/introduction/">Docs</a> · <a href="/api/shellous/index.html">API</a></span>
+			<span><a href={repo}>GitHub</a> · <a href="/start/introduction/">Docs</a> · <a href="https://docs.rs/shellous">API</a></span>
 		</footer>
 
 		<script is:inline>
@@ -527,6 +487,7 @@ const crates = [
 	}
 	.crates li {
 		display: grid;
+		align-content: start;
 		gap: 0.15rem;
 		padding: 0.85rem 1rem;
 		border: 1px solid var(--sh-line);
@@ -536,9 +497,14 @@ const crates = [
 		border-color: var(--sh-accent);
 	}
 	.crate {
+		color: inherit;
+		text-decoration: none;
 		font-family: var(--sl-font-mono);
 		font-size: 0.85rem;
 		font-weight: 600;
+	}
+	.crate:hover {
+		color: var(--sh-accent);
 	}
 	.what {
 		font-size: 0.85rem;

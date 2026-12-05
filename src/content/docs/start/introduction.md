@@ -58,7 +58,7 @@ fn main() -> Result<(), shellous::Error> {
 `shellous` is a facade crate that re-exports everything you normally need. It sits on smaller crates you can also use alone: `shellous-reactive`, `shellous-ui`, `shellous-wayland`, `shellous-gfx`, `shellous-text`, `shellous-image`, `shellous-service`, `shellous-compositor`, `shellous-battery` and `shellous-ipc`. See [Architecture](/architecture/overview/) for how they fit together.
 
 :::note[Project status]
-shellous is at version 0.1, on [crates.io](https://crates.io/crates/shellous) (see [Installation](/start/installation/)). Expect breaking changes between 0.x releases. Popups attached to a parent surface (`xdg_popup`) are not supported yet; use [`surface_when`](/concepts/app/#surface_when) with a layer surface instead.
+shellous is at version {{version}}, on [crates.io](https://crates.io/crates/shellous) (see [Installation](/start/installation/)). Expect breaking changes between 0.x releases. Popups attached to a parent surface (`xdg_popup`) are not supported yet; use [`surface_when`](/concepts/app/#surface_when) with a layer surface instead.
 :::
 
 ## Next steps

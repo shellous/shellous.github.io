@@ -74,32 +74,7 @@ Anything can open or close it by writing `open`: a click or key handler (the vie
 
 `config` runs on every open, so it can pick the output at that point. A layer surface without an output goes where the compositor puts new surfaces, normally the focused output. Use `KeyboardInteractivity::Exclusive` for a popup that takes the keyboard while open; focus returns to the previous window when it closes.
 
-```rust
-use shellous::{App, KeyboardInteractivity, Keysym, Layer, LayerConfig, Rgba, Size, rect, signal};
-
-let open = signal(false);
-App::new()?
-    .surface_when(
-        open,
-        || {
-            // No anchor: centred. A layer surface needs a size unless anchored on both sides.
-            LayerConfig::builder("popup")
-                .layer(Layer::Overlay)
-                .size(Size::new(400, 300))
-                .keyboard_interactivity(KeyboardInteractivity::Exclusive)
-        },
-        move || {
-            rect().size(400, 300).background(Rgba::hex(0x1e1e2eff)).on_key(move |key| {
-                let close = key.is_down() && key.keysym == Keysym::Escape;
-                if close {
-                    open.set(false);
-                }
-                close
-            })
-        },
-    )
-    .action("popup", "Open or close the popup", move |_| open.update(|o| *o = !*o))
-    .run()?;
+```rust include="snippets/surface_when.rs"
 ```
 
 ### By hand

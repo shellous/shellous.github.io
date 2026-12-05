@@ -11,17 +11,7 @@ cargo install shellous-ipc
 
 ## Usage
 
-```text
-usage: shellous msg [-i <app-id>] <action> [<arg>...]
-           Runs an action in the running shells that offer it.
-       shellous list [-i <app-id>]
-           Lists the running shells and their actions.
-
-Bind a key to an action in your compositor's config, e.g.
-  Hyprland:   bind = SUPER, W, exec, shellous msg wallpapers
-  Sway:       bindsym $mod+w exec shellous msg wallpapers
-  niri:       Mod+W { spawn "shellous" "msg" "wallpapers"; }
-```
+<!-- shellous:usage -->
 
 ### `shellous msg`
 
@@ -57,15 +47,5 @@ Errors name the problem, for example: `no running shell offers action 'x' (see `
 
 The command line is a library function, so your shell's own binary can offer the same commands:
 
-```rust
-use std::process::ExitCode;
-
-fn main() -> ExitCode {
-    let mut args = std::env::args_os().skip(1).peekable();
-    if args.peek().is_some_and(|a| a == "msg" || a == "list") {
-        return shellous::ipc::client::cli(args);
-    }
-    // ...run the shell
-    ExitCode::SUCCESS
-}
+```rust include="snippets/cli.rs"
 ```

@@ -28,7 +28,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-shellous = "0.1"
+shellous = "{{req}}"
 ```
 
 To follow unreleased changes on `main`, depend on git instead:
@@ -41,16 +41,14 @@ Pin a revision with `rev = "<commit>"` to keep such builds reproducible.
 
 ### Cargo features
 
-| Feature | Default | What it adds |
-| --- | --- | --- |
-| `logging` | yes | Ready-made log output through `shellous::logging::init()`. Turn it off to install your own `tracing` subscriber. |
-| `battery` | yes | The [battery service](/services/battery/) (`BatteryService`): sysfs plus kernel uevents. |
-| `hyprland` | yes | The Hyprland backend of the [compositor service](/services/compositor/), and [actions](/ipc/actions/) offered as Hyprland global shortcuts. Without it, actions still work through `shellous msg` on every compositor. |
+<!-- shellous:features -->
+
+`battery` adds the [battery service](/services/battery/), and `hyprland` the Hyprland backend of the [compositor service](/services/compositor/) and [Hyprland global shortcuts](/ipc/cli/) for actions.
 
 A minimal build without the extras:
 
 ```toml
-shellous = { version = "0.1", default-features = false }
+shellous = { version = "{{req}}", default-features = false }
 ```
 
 ### The `shellous` command

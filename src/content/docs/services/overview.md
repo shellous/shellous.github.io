@@ -57,60 +57,12 @@ Source callbacks must not need the loop's data `D`: services are independent of 
 
 This service reports whether a file exists, re-checking every few seconds. A real service would watch a file descriptor, such as inotify, a netlink socket or a D-Bus connection, instead of using a timer. The structure is the same:
 
-```rust
-use std::path::PathBuf;
-use std::time::Duration;
-
-use shellous::calloop::LoopHandle;
-use shellous::calloop::timer::{TimeoutAction, Timer};
-use shellous::{ReadSignal, Service, Signal, batch, create_root, signal};
-
-/// What to watch.
-pub struct FileWatch {
-    pub path: PathBuf,
-    pub every: Duration,
-}
-
-/// What the shell keeps.
-#[derive(Clone, Copy)]
-pub struct File {
-    exists: Signal<bool>,
-}
-
-impl File {
-    pub fn exists(&self) -> ReadSignal<bool> {
-        self.exists.read_only()
-    }
-}
-
-impl Service for FileWatch {
-    type Handle = File;
-    type Error = shellous::calloop::Error;
-    const NAME: &'static str = "file-watch";
-
-    fn start<D: 'static>(self, handle: &LoopHandle<'static, D>) -> Result<File, Self::Error> {
-        // State lives as long as the process: a root with no owner to dispose it.
-        let (exists, _) = create_root(|| signal(self.path.exists()));
-        let file = File { exists };
-
-        let (path, every) = (self.path, self.every);
-        handle
-            .insert_source(Timer::from_duration(every), move |_, _, _| {
-                // Write only on a real change, batched per wakeup.
-                batch(|| exists.set_if_changed(path.exists()));
-                TimeoutAction::ToDuration(every)
-            })
-            .map_err(|e| e.error)?;
-        Ok(file)
-    }
-}
+```rust include="snippets/service.rs" region="service"
 ```
 
 Use it like the built-in ones:
 
-```rust
-let file = app.service(FileWatch { path: "/tmp/flag".into(), every: Duration::from_secs(5) })?;
-let dot = show(file.exists(), || rect().size(8, 8).radius(4).background(Rgba::hex(0xa6e3a1ff)));
+```rust include="snippets/service.rs" region="usage"
 ```
 
 Without the `shellous` facade, call `Service::start` with your own calloop loop's handle. The built-in services work the same way in any calloop program.

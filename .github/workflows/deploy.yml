@@ -3,11 +3,14 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
-  # Manual runs, and rebuilds triggered from the shellous repository
-  # (e.g. `gh api repos/shellous/shellous.github.io/dispatches -f event_type=shellous-updated`).
   workflow_dispatch:
+  # Sent by shellous's notify-site workflow once a release is on crates.io.
   repository_dispatch:
-    types: [shellous-updated]
+    types: [shellous-released]
+  # Safety net in case a dispatch is missed: the build always documents the
+  # latest crates.io release, so a rebuild is harmless.
+  schedule:
+    - cron: '17 4 * * 1'
 
 permissions:
   contents: read
@@ -25,33 +28,29 @@ jobs:
       - name: Check out the website
         uses: actions/checkout@v4
 
-      - name: Check out shellous (for the Rustdoc reference)
-        uses: actions/checkout@v4
-        with:
-          repository: shellous/shellous
-          path: shellous
-          # A fine-grained read-only token is needed only while shellous is private.
-          token: ${{ secrets.SHELLOUS_READ_TOKEN || github.token }}
-
       - name: Install Nix
         uses: cachix/install-nix-action@v31
 
-      - name: Cache pnpm store and Rustdoc build
+      - name: Cache pnpm store and cargo
         uses: actions/cache@v4
         with:
           path: |
             ~/.local/share/pnpm/store
-            .cache/rustdoc
-          key: site-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'flake.lock', 'shellous/Cargo.lock') }}
+            ~/.cargo/registry
+            .cache/shellous/target
+          key: site-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'flake.lock', 'snippets/examples/*.rs') }}
           restore-keys: site-${{ runner.os }}-
 
       - name: Install dependencies
         run: nix develop --command pnpm install --frozen-lockfile
 
-      - name: Build site and API reference
+      # Builds every snippet in snippets/examples against the latest shellous
+      # release. A breaking API change stops the deploy here, naming the file.
+      - name: Check the code snippets
+        run: nix develop --command pnpm check:snippets
+
+      - name: Build the site
         run: nix develop --command pnpm build
-        env:
-          SHELLOUS_SRC: ${{ github.workspace }}/shellous
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

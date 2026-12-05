@@ -13,16 +13,12 @@
           # website
           nodejs_22
           pnpm
-          # Rustdoc API reference (`pnpm build:api`)
+          # resolving the shellous source and checking the snippets (`pnpm sync`, `pnpm check:snippets`)
           rustc
           cargo
           pkg-config
           wayland # wayland-sys probes wayland-client / wayland-egl with pkg-config
         ];
-        shellHook = ''
-          # Where the shellous Rust workspace lives (for the API reference).
-          export SHELLOUS_SRC="''${SHELLOUS_SRC:-$PWD/../shellous}"
-        '';
       };
     });
   };

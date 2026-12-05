@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import svelte from '@astrojs/svelte';
+import shellousContent from './src/plugins/markdown-shellous.mjs';
 
 const repo = 'https://github.com/shellous/shellous';
 
@@ -10,6 +11,9 @@ export default defineConfig({
 	trailingSlash: 'ignore',
 	integrations: [
 		svelte(),
+		// Fills version numbers, example sources, tables and snippets from the
+		// shellous source (see README.md, "Content from shellous").
+		shellousContent(),
 		starlight({
 			title: 'shellous',
 			description:
@@ -96,7 +100,7 @@ export default defineConfig({
 					label: 'Reference',
 					items: [
 						'reference/api',
-						{ label: 'Rustdoc', link: '/api/shellous/', attrs: { target: '_self' }, badge: '↗' },
+						{ label: 'Rustdoc on docs.rs', link: 'https://docs.rs/shellous', badge: '↗' },
 					],
 				},
 			],

@@ -79,16 +79,7 @@ Called when the wheel or touchpad scrolls over the node, before anything inside 
 
 `ScrollEvent { dx, dy, wheel }`: positive `dy` scrolls down and positive `dx` scrolls right. A mouse wheel moves 15 units per notch (`wheel: true`); a touchpad reports logical pixels of finger motion.
 
-```rust
-use shellous::{row, signal, text};
-
-let volume = signal(50i32);
-let widget = row()
-    .on_scroll(move |s| {
-        volume.update(|v| *v = (*v - s.dy.signum() as i32 * 5).clamp(0, 100));
-        true
-    })
-    .child(text(move || format!("{}%", volume.get())));
+```rust include="snippets/scroll_volume.rs"
 ```
 
 ## Scrolling

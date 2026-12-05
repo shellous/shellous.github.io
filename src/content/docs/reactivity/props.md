@@ -47,16 +47,7 @@ The conversion applies to the values a signal or closure produces as well: `rect
 
 For your own reusable components, `shellous::reactive` has the same idea in a reusable form: `Prop<T>`, which is either `Static(T)` or `Dynamic(Rc<dyn Fn() -> T>)`, and `IntoProp<T, M>`, implemented for plain values, closures, signals, read signals and memos.
 
-```rust
-use shellous::reactive::{IntoProp, Prop};
-use shellous::signal;
-
-fn width<M>(w: impl IntoProp<u32, M>) -> Prop<u32> { w.into_prop() }
-
-let n = signal(3);
-assert!(width(10).is_static());
-assert_eq!(width(n).get(), 3);
-assert_eq!(width(move || n.get() * 2).get(), 6);
+```rust include="snippets/props.rs"
 ```
 
 `Prop::get()` is tracked when dynamic, `map(f)` transforms it, and `bind(apply)` calls `apply` once for a static prop (returning `None`) or creates an effect for a dynamic one.

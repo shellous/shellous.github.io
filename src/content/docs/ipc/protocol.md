@@ -39,16 +39,7 @@ printf 'run\0wallpapers\0next' | socat - "UNIX-CONNECT:$sock"
 
 `shellous::ipc` (the `shellous-ipc` crate) has both sides. The client and the command need nothing but `std`. The server needs the `server` feature, which the `shellous` facade enables.
 
-```rust
-use shellous::ipc::{Reply, Request, client, socket_path};
-
-let path = socket_path("wallpaper")?;
-let reply = client::request(&path, &Request::Run { action: "wallpapers".into(), args: vec!["next".into()] })?;
-assert_eq!(reply, Reply::Ok(String::new()));
-
-for shell in client::running()? {
-    println!("{} at {}", shell.app_id, shell.path.display());
-}
+```rust include="snippets/protocol.rs"
 ```
 
 | Item | |

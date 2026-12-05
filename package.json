@@ -4,10 +4,10 @@
   "type": "module",
   "packageManager": "pnpm@12.9.0",
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build && node scripts/build-api.mjs",
-    "build:site": "astro build",
-    "build:api": "node scripts/build-api.mjs",
+    "sync": "node scripts/shellous-src.mjs",
+    "dev": "node scripts/shellous-src.mjs --if-missing && astro dev",
+    "build": "node scripts/shellous-src.mjs && astro build",
+    "check:snippets": "node scripts/shellous-src.mjs && cargo check --examples --manifest-path .cache/shellous/Cargo.toml",
     "preview": "astro preview"
   },
   "dependencies": {

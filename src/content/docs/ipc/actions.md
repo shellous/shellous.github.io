@@ -61,9 +61,8 @@ Two running shells cannot share an app id. The second one logs a warning and off
 ## Binding keys
 
 ```text
-# Hyprland (hyprland.conf)      bind = SUPER, W, exec, shellous msg wallpapers
-# Hyprland (Lua config)         hl.bind("SUPER + W", hl.dsp.exec_cmd("shellous msg wallpapers"))
-# Hyprland, global shortcut     bind = SUPER, W, global, wallpaper:wallpapers
+# Hyprland                      hl.bind("SUPER + W", hl.dsp.exec_cmd("shellous msg wallpapers"))
+# Hyprland, global shortcut     hl.bind("SUPER + W", hl.dsp.global("wallpaper:wallpapers"))
 # Sway, river                   bindsym $mod+w exec shellous msg wallpapers
 # niri                          Mod+W { spawn "shellous" "msg" "wallpapers"; }
 ```
