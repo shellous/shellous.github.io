@@ -3,7 +3,7 @@ title: Layout
 description: Rows, columns and z-stacks with fixed, fill, fraction and fit sizes; padding, gap, grow, align and justify.
 ---
 
-Layout is a small flexbox-like engine. Containers are rows, columns and z-stacks (overlapping children). Children are sized with fixed, fill, fraction or fit-to-content lengths, and placed with padding, gap, align and justify. All lengths are **logical pixels**; shellous scales them to the surface's buffer.
+Layout is a flexbox-like engine. Containers are rows, columns and z-stacks (overlapping children). Children are sized with fixed, fill, fraction or fit-to-content lengths, and placed with padding, gap, align and justify. All lengths are **logical pixels**; shellous scales them to the surface's buffer.
 
 ## Sizes: `Length`
 
@@ -77,12 +77,12 @@ zstack()
 
 ## Overflow, clipping and scrolling
 
-While a box is narrower than its content, the content sticks out. Add `.clip()` to cut it, and pick the side it sticks out on with `justify` (`End` puts the overflow past the start). Clipping is rectangular: rounded corners do not clip. Clipped-out parts take no clicks, and children entirely outside cost nothing to draw.
+While a box is narrower than its content, the content sticks out. Add `.clip()` to cut it, and pick the side it sticks out on with `justify` (`End` puts the overflow past the start). Clipping is rectangular: rounded corners do not clip. Clipped-out parts take no clicks, and children entirely outside the clip produce no quads.
 
 ```rust
 use shellous::{Animate, Justify, fit, motion, row, signal, text};
 
-// A panel on the right edge whose text grows leftward, gliding to each new width.
+// A panel on the right edge whose text grows leftward, animating to each new width.
 let title = signal(String::from("editor"));
 let panel = row().width(fit().animate(motion::NORMAL)).justify(Justify::End).clip().child(text(title));
 ```
@@ -91,4 +91,4 @@ Scrolling boxes are covered in [Input](/ui/input/#scrolling).
 
 ## Layout and animation
 
-Pixel widths and heights, `gap` and `grow` can be [animated](/animation/transitions/). An animated `fit()` glides the box to each new content size (a new text, a child added or removed) while the children keep their own size. `pct` and `fill` jump. `padding`, `align`, `justify` and `align_self` do not animate.
+Pixel widths and heights, `gap` and `grow` can be [animated](/animation/transitions/). An animated `fit()` animates the box to each new content size (a new text, a child added or removed) while the children keep their own size. `pct` and `fill` jump. `padding`, `align`, `justify` and `align_self` do not animate.

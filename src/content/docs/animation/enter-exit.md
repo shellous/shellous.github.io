@@ -37,9 +37,9 @@ let label = text("saved")
 | `border_width(f32)`, `border_color(Rgba)` | |
 | `color(Rgba)` | Text color |
 
-A look has **paint props only**, so arriving and leaving never move other nodes.
+A look has **paint and transform props only**, so arriving and leaving do not move other nodes.
 
-## Cross-fading values
+## Cross-fades
 
 With `keyed`, each new value builds a new node and the old one leaves. With both enter and exit, the old and new text cross-fade:
 
@@ -58,7 +58,7 @@ keyed(title, |title| {
 })
 ```
 
-Put it in a panel whose width is `fit().animate(motion::NORMAL)` and the panel also glides to the new title's width. This is exactly how the [bar example](/examples/bar/) shows the window title.
+Put it in a panel whose width is `fit().animate(motion::NORMAL)` and the panel also animates to the new title's width. The [bar example](/examples/bar/) shows the window title this way.
 
 ## Lists
 

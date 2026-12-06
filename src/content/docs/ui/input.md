@@ -27,7 +27,7 @@ rect()
     .on_click(move || println!("clicked"));
 ```
 
-The compositor draws the cursor (via `wp_cursor_shape_v1`), so shells need no cursor theme.
+When the compositor offers `wp_cursor_shape_v1`, shellous asks it to draw the default cursor over the surface, so no cursor theme is loaded. Without that protocol, shellous sets no cursor.
 
 ## Keyboard
 
@@ -90,7 +90,7 @@ pub fn scroll_x(self, offset: Signal<f32>) -> Self
 pub fn scroll_into_view<M>(self, when: impl IntoBind<bool, M>) -> Self
 ```
 
-`scroll_y(offset)` scrolls the children vertically, `offset` logical pixels from the top. The wheel and touchpad move it, and you can set the signal yourself to scroll (it is kept within range when drawn). Changes glide to the new value with a snappy spring, and touchpad flings continue kinetically. The children are clipped to the box.
+`scroll_y(offset)` scrolls the children vertically, `offset` logical pixels from the top. The wheel and touchpad move it, and you can set the signal yourself to scroll (it is kept within range when drawn). Changes move to the new value with a spring, and touchpad flings continue with kinetic scrolling. The children are clipped to the box.
 
 **Give a scrolling box a height** (`fill()`, `pct`, pixels). On the axis it scrolls, its content takes no room, so a long list never makes the box or its parent grow. Nested scrolling boxes hand the wheel outward once they reach an end. A box that scrolls only sideways also takes the vertical wheel.
 
@@ -123,7 +123,7 @@ Called with where the node is relative to what can be seen, after the frame that
 - `near` is true when the node is on screen or within half the visible area of it. It turns false only past twice that distance, so scrolling back and forth near the edge does not flip it.
 - `size` is the node's size in **buffer pixels** (layout size times surface scale): the size to decode an image at to show it sharply.
 
-This is how you load things only while they could be seen, at the size they are shown:
+This makes it possible to load content only while it is near the visible area, at the size it is shown:
 
 ```rust
 use shellous::{Size, image, signal};

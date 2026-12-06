@@ -3,7 +3,7 @@ title: Ownership and batching
 description: Owners dispose reactive nodes as a unit; batch, untrack, on_cleanup and Observer.
 ---
 
-Every signal, memo, effect and subscription belongs to the **owner** that was current when it was created. Disposing an owner disposes all of it and runs its cleanups. shellous creates owners for you: one per mounted view, per `show`/`either`/`keyed` branch, per `each` item and per effect run. Your state is cleaned up when the UI that created it goes away, with no manual bookkeeping.
+Every signal, memo, effect and subscription belongs to the **owner** that was current when it was created. Disposing an owner disposes all of it and runs its cleanups. shellous creates owners for you: one per mounted view, per `show`/`either`/`keyed` branch, per `each` item and per effect run. State created by a view is therefore disposed when that part of the UI goes away.
 
 ## `create_root` and `Owner`
 
@@ -80,7 +80,7 @@ impl Observer {
 }
 ```
 
-An `Observer` records the signals read inside `track` and calls its callback when one of them changes. Unlike an effect, the tracked code is not rerun. This is how non-`'static` work joins the graph: shellous draws a surface inside `track`, and the callback schedules a redraw. The callback runs at most once per change, after memos have settled, and only if a value that was read really changed. Observers are not owned by the current owner: call `dispose` when done.
+An `Observer` records the signals read inside `track` and calls its callback when one of them changes. Unlike an effect, the tracked code is not rerun. This is how non-`'static` work joins the graph: shellous draws a surface inside `track`, and the callback schedules a redraw. The callback runs at most once per change, after memos have settled, and only if a value that was read changed. Observers are not owned by the current owner: call `dispose` when done.
 
 ## Profiling
 

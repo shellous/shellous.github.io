@@ -3,7 +3,7 @@ title: Protocol
 description: Socket paths and the wire format of the shellous IPC, and the Server and client APIs.
 ---
 
-The IPC is deliberately small: a Unix socket per shell, one request per connection, NUL-separated fields. Anything that can open a Unix socket can talk to a shell, without the `shellous` command.
+The IPC uses a Unix socket per shell, one request per connection, and NUL-separated fields. Any program that can open a Unix socket can talk to a shell without the `shellous` command.
 
 ## Sockets
 

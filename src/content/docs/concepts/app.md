@@ -3,13 +3,13 @@ title: App and the event loop
 description: App owns the loop, the compositor connection, the GPU and your state. Surfaces, sources, services and run.
 ---
 
-`App` is where every shell starts. It owns the [calloop](https://docs.rs/calloop) event loop, the Wayland connection, the GPU (one EGL context shared by every surface) and, optionally, your own state `D`.
+`App` is the entry point of a shell. It owns the [calloop](https://docs.rs/calloop) event loop, the Wayland connection, the GPU (one EGL context shared by every surface) and, optionally, your own state `D`.
 
 ```rust
 pub struct App<D: 'static = ()>
 ```
 
-Each loop iteration goes in two steps. First, sources update state: Wayland events, timers, service sockets, worker results. Signal writes in a source are batched, so each effect runs once. Then dirty surfaces are drawn. A surface is dirty after a configure or scale change, after `Shell::request_redraw`, when a signal its last draw read has changed, or while something on it animates. When nothing is dirty and no source is ready, the process sleeps.
+Each loop iteration goes in two steps. First, sources update state: Wayland events, timers, service sockets, worker results. Signal writes in a source are batched, so each effect runs once. Then dirty surfaces are drawn. A surface is dirty after a configure or scale change, after `Shell::request_redraw`, when a signal its last draw read has changed, or while something on it animates. When nothing is dirty and no source is ready, the loop blocks until a source becomes ready.
 
 ## Creating an app
 
@@ -68,7 +68,7 @@ pub fn surface_when<C: IntoSurfaceConfig, V: View>(
 ) -> Self
 ```
 
-A surface that exists while `open` is true: launchers, popups, switchers, menus. When `open` turns true, a surface is created from `config` and `view` is built on it. When it turns false, the view is disposed (its signals, effects and background tasks with it) and the surface and its GPU buffer are destroyed, so **a closed popup costs no memory**. Anything that should outlive a close, like a selection, belongs in signals created outside `view`.
+A surface that exists while `open` is true: launchers, popups, switchers, menus. When `open` turns true, a surface is created from `config` and `view` is built on it. When it turns false, the view is disposed (its signals, effects and background tasks with it) and the surface and its GPU buffer are destroyed, so a closed popup holds no surface, buffer or view. Anything that should outlive a close, like a selection, belongs in signals created outside `view`.
 
 Anything can open or close it by writing `open`: a click or key handler (the view can close its own surface), a timer, a service, an [action](/ipc/actions/). The change takes effect after the current handler returns. If the compositor closes the surface, `open` is set to false.
 
@@ -79,7 +79,7 @@ Anything can open or close it by writing `open`: a click or key handler (the vie
 
 ### By hand
 
-For full control, create and mount surfaces yourself through `Shell`, from `App::shell()` or inside any callback:
+To manage surfaces directly, create and mount them through `Shell`, from `App::shell()` or inside any callback:
 
 ```rust
 let mut app = App::new()?;
@@ -164,6 +164,6 @@ pub fn on_draw(self, f: impl FnMut(&mut Frame<'_>, &mut D) -> Result<(), BoxErro
 pub fn run(self) -> Result<D, Error>;
 ```
 
-Runs until `Shell::stop`. It blocks while there is nothing to do: no timeout, no polling. It returns your `D` when it stops.
+Runs until `Shell::stop`. It blocks while no source is ready, with no timeout and no polling. It returns your `D` when it stops.
 
 `Error` has the variants `Wayland`, `Gfx`, `Loop`, `Service { name, source }` and `SurfaceNotFound`.

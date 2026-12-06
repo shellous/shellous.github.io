@@ -89,7 +89,7 @@ In the [bar example](/examples/bar/), workspaces are a keyed `each`. When a work
 
 ## Choosing
 
-| You want | Use |
+| Need | Use |
 | --- | --- |
 | Something present or absent | `show` |
 | One of two things | `either` |
@@ -97,4 +97,4 @@ In the [bar example](/examples/bar/), workspaces are a keyed `each`. When a work
 | A list | `each` |
 | A prop that changes (text, color, size) | No dynamic view: bind the prop to a closure |
 
-Rebuilding is cheap but not free. When only a prop changes, bind that prop instead of rebuilding with `keyed`.
+Rebuilding creates a new scope and new nodes and lays them out. When only a prop changes, bind that prop instead of rebuilding with `keyed`.

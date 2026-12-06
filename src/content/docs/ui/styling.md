@@ -30,7 +30,7 @@ let blend = Rgba::BLACK.lerp(Rgba::WHITE, 0.25);
 | `opacity(..)` | `f32` | `0.0..=1.0`, for this node and its children. |
 | `translate_x(..)`, `translate_y(..)` | `f32` | Offset after layout. Siblings do not move. |
 
-Paint and transform changes repaint only the node, which makes them the cheapest props to change or [animate](/animation/transitions/).
+Paint and transform changes patch only the node's quads (and its children's, for `opacity` and `translate_*`) without a layout pass, which makes them the cheapest props to change or [animate](/animation/transitions/).
 
 ```rust
 use shellous::{Corners, Rgba, rect};
@@ -44,11 +44,11 @@ rect()
 
 `Corners` has constructors for common shapes: `Corners::all(r)`, `top(r)`, `bottom(r)`, `left(r)`, `right(r)`, `top_left(r)`, `top_right(r)`, `bottom_right(r)`, `bottom_left(r)` and `new(tl, tr, br, bl)`.
 
-Every rounded rectangle is drawn as a signed distance field, one radius per corner. Edges are anti-aliased exactly at any scale, including fractional scales, with no tessellation.
+Every rounded rectangle is drawn from its signed distance in the fragment shader, with one radius per corner. Edges are anti-aliased at the buffer's resolution, including fractional scales, without tessellation.
 
-## Fillets: concave corners
+## Fillets
 
-`fillet(corner, radius)` is a `radius`-sized square, filled except for a quarter circle. Put it against a panel so the panel's edge curves inward into the next edge, for example a bar panel flowing into the screen's top edge:
+`fillet(corner, radius)` is a `radius`-sized square, filled except for a quarter circle. Placed against a panel, it continues the panel's edge into the next one with a concave curve, for example where a bar panel meets the screen's top edge:
 
 ```rust
 use shellous::{Align, Corner, Corners, Rgba, fillet, row};
@@ -75,7 +75,7 @@ Text is shaped with the font's kerning (`kern` and GPOS) and standard ligatures.
 
 ## Fonts
 
-shellous **never looks up system fonts**. You load font files or bytes yourself, so startup does no font discovery and the font is exactly the one you chose. Fonts are parsed lazily: loading only checks the font's table directory.
+shellous does **not look up system fonts**. You load font files or bytes yourself, so startup does no font discovery and the font drawn is the one you loaded. Fonts are parsed lazily: loading only checks the font's table directory.
 
 ```rust
 use shellous::{Font, set_default_font, text};
@@ -98,5 +98,5 @@ let code = text("fn main()").font(&mono);
 All three return `Result<Font, FontError>` (`Io` or `Parse`). Only face index 0 of a collection is used. `set_default_font` applies **per thread**; shells run their UI on one thread, so call it once at the start of `main`. Text without any font is not drawn, and a warning is logged.
 
 :::tip[Memory]
-Font choice dominates a small shell's memory. A compact font containing only the scripts you show keeps memory low: the examples use Violet Sans Regular, which is 43 KB.
+A loaded font's bytes stay in memory while the `Font` is alive, so in a small shell the font file can be a large part of the footprint. A font covering only the scripts you show keeps it small: the examples use Violet Sans Regular, which is 43 KB.
 :::

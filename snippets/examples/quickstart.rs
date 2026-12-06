@@ -30,7 +30,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let clock = signal(now);
 
     let app = App::new()?.per_output(
-        // One layer surface per monitor, glued to the top edge.
+        // One layer surface per monitor, anchored to the top edge.
         |_output| {
             LayerConfig::builder("my-bar")
                 .layer(Layer::Top)
@@ -59,7 +59,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         },
     );
 
-    // Wakes once a minute, on the minute: no polling.
+    // Fires on each minute boundary.
     app.insert_source(Timer::from_duration(until_next), move |_, _, _, _| {
         let (now, until_next) = clock_now();
         clock.set(now);

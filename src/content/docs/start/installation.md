@@ -97,7 +97,7 @@ SHELLOUS_LOG=off cargo run
 
 ## Run the examples
 
-The repository has two complete examples:
+The repository has two example programs:
 
 ```sh
 git clone https://github.com/shellous/shellous

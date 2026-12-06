@@ -3,7 +3,7 @@ title: Actions
 description: Named actions a running shell offers to the outside world. Users bind keys to them in their compositor's config.
 ---
 
-A shell never watches global input and never picks a key. Instead it offers **actions** by name, such as `wallpapers` or `launcher`. Users bind keys to them in their compositor's own config, which works on every compositor.
+A shell does not watch global input or choose keys. Instead it offers **actions** by name, such as `wallpapers` or `launcher`. Users bind keys to them in their compositor's own config, which works on any compositor that can run a command from a key binding.
 
 ```rust
 use shellous::{App, signal};
@@ -24,7 +24,7 @@ Offers an action: `f` runs when it is triggered, with the arguments given. Signa
 
 Actions are reached two ways:
 
-- **On every compositor**, through the [`shellous` command](/ipc/cli/). `shellous msg launcher` runs `launcher` in each running shell that offers it, and `shellous msg volume up` passes `["up"]`.
+- **On any compositor**, through the [`shellous` command](/ipc/cli/). `shellous msg launcher` runs `launcher` in each running shell that offers it, and `shellous msg volume up` passes `["up"]`.
 - **Where the compositor has global shortcuts** (Hyprland, with the `hyprland` feature), each action is also registered as one, named `<app-id>:<action>` and described by `description`. No process is started per key press. Pressing runs `f` with no arguments; releasing does nothing.
 
 Names are 1–64 characters from `A-Z a-z 0-9 . _ -`, starting with a letter or digit. `action` **panics** if a name is invalid or added twice. Newlines and tabs in descriptions are replaced by spaces.
@@ -48,7 +48,7 @@ shellous msg wallpapers        # toggle the picker
 shellous msg wallpapers next   # next wallpaper, no picker
 ```
 
-## The app id
+## App id
 
 ```rust
 pub fn app_id(self, app_id: impl Into<String>) -> Self
@@ -56,7 +56,7 @@ pub fn app_id(self, app_id: impl Into<String>) -> Self
 
 Names the shell for `shellous msg -i <app-id>` and for Hyprland's `<app-id>:<action>`. It defaults to the executable's name (or `shellous` if that is not a valid name). It follows the same naming rules as actions, and `app_id` panics on an invalid one.
 
-Two running shells cannot share an app id. The second one logs a warning and offers no actions: no socket and no global shortcuts. This also tells you whether a shell of that name is already running.
+Two running shells cannot share an app id. The second one logs a warning and offers no actions: no socket and no global shortcuts. The socket therefore also indicates whether a shell of that name is already running.
 
 ## Binding keys
 
@@ -69,6 +69,6 @@ Two running shells cannot share an app id. The second one logs a warning and off
 
 On Hyprland, the `global` form calls into the running shell directly, with no process started per press.
 
-## How it works
+## Socket
 
 `App::run` binds a Unix socket at `$XDG_RUNTIME_DIR/shellous/<WAYLAND_DISPLAY>/<app-id>.sock`, but only if at least one action exists. A key bound in a compositor reaches the shells of that compositor session only. See [Protocol](/ipc/protocol/) for the wire format.

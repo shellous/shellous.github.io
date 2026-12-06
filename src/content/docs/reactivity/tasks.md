@@ -3,7 +3,7 @@ title: Tasks
 description: Run CPU-bound or blocking work on worker threads and get the result back as a signal.
 ---
 
-The event loop thread draws every surface, so anything slow there (decoding an image, reading a large file, hashing) freezes the whole shell. `shellous::task` moves such work to a small worker pool and hands the result back to the loop thread, where it can touch signals.
+The event loop thread draws every surface, so anything slow there (decoding an image, reading a large file, hashing) blocks input and drawing on every surface until it finishes. `shellous::task` moves such work to a worker pool and hands the result back to the loop thread, where it can touch signals.
 
 ## `spawn_blocking`
 
@@ -49,17 +49,17 @@ let picture = resource(move || path.get(), |path| Image::open_scaled(path, Size:
 let view = image(move || picture.get().flatten()).size(320, 180);
 ```
 
-## Cancellation follows scope
+## Cancellation
 
 A task belongs to the reactive scope that spawned it: a view, an `each` item, an effect run. When that scope is disposed or reruns, the task is cancelled. If it has not started, it never runs; if it has, its result is never delivered.
 
-This is what makes the [wallpaper picker](/examples/wallpaper/) cheap. Closing it disposes the view, which cancels every thumbnail decode still in the queue.
+The [wallpaper picker](/examples/wallpaper/) relies on this: closing it disposes the view, which cancels every thumbnail decode still in the queue.
 
-## The worker pool
+## Worker pool
 
-Workers are a small pool shared by the whole process: at most 4 threads (fewer on smaller machines), started when work arrives and gone after 5 idle seconds, so **an idle shell has no threads**. Jobs run in the order they were spawned. Threads are named `shellous-worker`.
+Workers are a pool shared by the whole process: at most 4 threads (bounded by `available_parallelism`), started when work arrives and exiting after 5 idle seconds, so an idle shell has no worker threads. Jobs run in the order they were spawned. Threads are named `shellous-worker`.
 
-On glibc, the pool sets a fixed `M_MMAP_THRESHOLD` (1 MiB) with `mallopt`, so large decode buffers freed on worker threads go back to the system. In one measurement, 150 thumbnail decodes left 220–270 MB behind before this change and 13–18 MB after.
+On glibc, the pool sets a fixed `M_MMAP_THRESHOLD` of 1 MiB with `mallopt` (a process-wide setting), so allocations of that size or larger, such as decode buffers, are served by `mmap` and returned to the system when freed. In one measurement, 150 thumbnail decodes left 220–270 MB behind before this change and 13–18 MB after.
 
 ## Other ways to wait
 

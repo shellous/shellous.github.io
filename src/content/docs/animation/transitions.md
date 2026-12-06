@@ -1,9 +1,9 @@
 ---
 title: Springs and tweens
-description: Make any number, color, radius or pixel length animated where it is defined.
+description: Animating numbers, colors, radii and pixel lengths where they are defined.
 ---
 
-In shellous, a value is made animated **where it is defined**, together with its timing. There are no animation controllers, timelines or keyframes: the prop just moves to each new target instead of jumping.
+In shellous, a value is made animated **where it is defined**, together with its timing. There are no animation controllers, timelines or keyframes: the prop moves to each new target instead of jumping.
 
 ```rust
 use shellous::{Animate, Rgba, animated, motion, rect, signal};
@@ -14,11 +14,11 @@ let pill = rect()
     .background(animated(move || if active.get() { Rgba::WHITE } else { Rgba::BLACK }, motion::FAST));
 ```
 
-Animation is presentation state. The source is bound like any other prop and only sets the **target**. The in-between values live in the tree, are stepped once per frame and written straight into the node, with no signal writes and no effects. Reading the source in code gives the target. The first value applies instantly.
+Animation is presentation state. The source is bound like any other prop and only sets the **target**. Intermediate values live in the tree, are stepped once per frame and written directly into the node, with no signal writes and no effects. Reading the source in code gives the target. The first value applies instantly.
 
 ## Making a value animated
 
-The `Animate` trait is implemented for everything (plain values, signals, memos, closures):
+The `Animate` trait is implemented for every prop source (plain values, signals, memos, closures):
 
 | Method | Transition |
 | --- | --- |
@@ -35,7 +35,7 @@ use shellous::{Animate, Spring, motion};
 rect().opacity((move || if visible.get() { 1.0 } else { 0.0 }).tween(200));
 rect().translate_y((move || if open.get() { 0.0 } else { -40.0 }).spring_with(Spring::bouncy()));
 rect().border(outline.tween(120), outline_color.tween(120));
-row().width(fit().animate(motion::NORMAL)); // glide to each new content width
+row().width(fit().animate(motion::NORMAL)); // animates to each new content width
 ```
 
 ## Presets: `motion`
@@ -53,15 +53,15 @@ row().width(fit().animate(motion::NORMAL)); // glide to each new content width
 pub struct Spring { pub stiffness: f32, pub damping: f32, pub mass: f32 }
 ```
 
-Springs are **interruptible**: retargeting mid-flight keeps the current velocity, so a pill that is still growing turns around smoothly when the pointer leaves. `Spring::new(stiffness, damping)` sets the mass to 1.0.
+Springs are **interruptible**: retargeting mid-flight keeps the current velocity, so a pill that is still growing reverses without a jump in velocity when the pointer leaves. `Spring::new(stiffness, damping)` sets the mass to 1.0.
 
-| Preset | `stiffness`, `damping` | Feel |
+| Preset | `stiffness`, `damping` | Behaviour |
 | --- | --- | --- |
 | `Spring::snappy()` | 500, 42 | Fast, no visible overshoot; settles in about 0.25 s |
 | `Spring::gentle()` | 120, 22 | Settles in about 0.6 s |
 | `Spring::bouncy()` | 300, 14 | Overshoots and wobbles a little |
 
-Springs are integrated in 1/240 s substeps for stability at any refresh rate.
+Springs are integrated in 1/240 s substeps, so the integration stays stable at any refresh rate.
 
 ## Tweens and easing
 
@@ -82,7 +82,7 @@ use shellous::{Easing, Transition};
 const SLIDE: Transition = Transition::tween(Duration::from_millis(280), Easing::OutBack);
 ```
 
-## What can animate
+## Animatable props
 
 Types that interpolate: `f32`, `Rgba`, `Corners` and `Length` (pixel lengths only). The animatable props are:
 
@@ -92,10 +92,10 @@ Types that interpolate: `f32`, `Rgba`, `Corners` and `Length` (pixel lengths onl
 | Paint | `background`, `radius`, `border_width`, `border_color`, text `color` |
 | Layout | `width`, `height`, `gap`, `grow`, `font_size` |
 
-Colors fade in from transparent when the prop had no value before. `padding`, `align`, `justify` and `align_self` do not animate. For `width` and `height`, an animated `fit()` glides to each new content size, while `pct` and `fill` jump.
+Colors fade in from transparent when the prop had no value before. `padding`, `align`, `justify` and `align_self` do not animate. For `width` and `height`, an animated `fit()` animates to each new content size, while `pct` and `fill` jump.
 
-**Transforms and paint are the cheapest to animate:** each frame patches one node's quads. Layout props re-lay out the node's ancestors every frame. That is fine for a pill or a panel, but prefer `translate_*` for movement.
+**Transforms and paint are the cheapest to animate:** each frame patches the node's quads in place. Animated layout props re-measure the node's ancestors and rebuild the display list every frame. That is acceptable for a pill or a panel; prefer `translate_*` for movement.
 
-## Frames and idle
+## Frame scheduling
 
-A surface requests frames from the compositor only while something on it animates. When every animation has settled, it stops asking and the process goes back to sleep. Each frame advances by at most 64 ms, so a surface that stalled (an output turned off, say) does not jump when it resumes.
+A surface requests frame callbacks from the compositor only while something on it animates. When every animation has settled, it stops requesting them and the loop blocks until the next event. Each frame advances by at most 64 ms, so a surface that stalled (an output turned off, say) does not jump when it resumes.

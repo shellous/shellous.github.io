@@ -37,7 +37,7 @@ impl Service for FileWatch {
         let (path, every) = (self.path, self.every);
         handle
             .insert_source(Timer::from_duration(every), move |_, _, _| {
-                // Write only on a real change, batched per wakeup.
+                // Write only when the value changed, batched per wakeup.
                 batch(|| exists.set_if_changed(path.exists()));
                 TimeoutAction::ToDuration(every)
             })

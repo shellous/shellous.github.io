@@ -3,7 +3,7 @@ title: Wayland integration
 description: The protocols shellous binds, how the connection joins the calloop loop, scaling and input.
 ---
 
-`shellous-wayland` is a Wayland client built for shells: layer surfaces and windows, outputs, seats and input, driven from a calloop loop. It is built on `wayland-client` and links the system `libwayland-client`. That is what allows EGL to share the connection.
+`shellous-wayland` is the Wayland client layer: layer surfaces and windows, outputs, seats and input, driven from a calloop loop. It is built on `wayland-client` and links the system `libwayland-client`, so EGL can share the connection.
 
 ## Protocols
 
@@ -15,7 +15,7 @@ description: The protocols shellous binds, how the connection joins the calloop 
 | `wp_viewporter` | 1 | no | Fractional scaling |
 | `wp_fractional_scale_manager_v1` | 1 | no | Fractional scale factors; otherwise integer scale |
 | `xdg_activation_v1` | 1 | no | Focus requests |
-| `wp_cursor_shape_manager_v1` | 1 | no | Lets the compositor draw the cursor, so no cursor theme is needed |
+| `wp_cursor_shape_manager_v1` | 1 | no | The compositor draws the cursor, so no cursor theme is loaded; without it, no cursor is set |
 | `zwp_linux_dmabuf_v1` | 4–5 | no | Only to learn the compositor's GPU (`main_device`), with one roundtrip |
 | `wl_seat` (v7), `wl_pointer`, `wl_keyboard` | | hot-plugged | Input |
 | `wl_output` | up to 4 | hot-plugged | Monitors; v4 adds `name` and `description` |
@@ -23,9 +23,9 @@ description: The protocols shellous binds, how the connection joins the calloop 
 
 Optional protocols that are missing are logged once, with what is lost. Touch input is bound but not yet surfaced to views.
 
-## The event loop
+## Event loop
 
-`WaylandSource` is a calloop event source. It fires when the socket is readable, when events are already queued in libwayland (for example after EGL read the socket during `eglSwapBuffers`), or when translated events are waiting. Before the loop sleeps, the source flushes outgoing requests. `App` inserts it for you. With `shellous-wayland` alone, the pattern is:
+`WaylandSource` is a calloop event source. It fires when the socket is readable, when events are already queued in libwayland (for example after EGL read the socket during `eglSwapBuffers`), or when translated events are waiting. Before the loop blocks, the source flushes outgoing requests. `App` inserts it for you. With `shellous-wayland` alone, the pattern is:
 
 ```rust
 handle.insert_source(app.wayland.event_source(), |(), _, app: &mut App| {
@@ -39,7 +39,7 @@ Protocol events are translated into one `WaylandEvent` enum: seats, outputs, sur
 
 ## Scale
 
-Scale is tracked in 120ths, as `wp_fractional_scale_v1` reports it. Each surface's buffer is `size × scale`, rounded, and a viewport maps it back to the logical size. Without fractional scaling, the integer `preferred_buffer_scale` of `wl_surface` v6 is the fallback. All UI lengths are logical pixels; layout and text are done at the buffer scale, so they stay sharp.
+Scale is tracked in 120ths, as `wp_fractional_scale_v1` reports it. Each surface's buffer is `size × scale`, rounded, and a viewport maps it back to the logical size. Without fractional scaling, the integer `preferred_buffer_scale` of `wl_surface` v6 is the fallback. All UI lengths are logical pixels; boxes are snapped to buffer pixels and text is rasterized at the buffer scale.
 
 ## Keyboard
 

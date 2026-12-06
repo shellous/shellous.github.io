@@ -1,9 +1,9 @@
 ---
 title: Battery
-description: Charge, charging state, charger and time left from sysfs and kernel uevents. No UPower, no D-Bus.
+description: Charge, charging state, charger and time left, read from sysfs and woken by kernel uevents, without UPower or D-Bus.
 ---
 
-The battery service reads `/sys/class/power_supply`, the kernel's own view, with no daemon (UPower) and no D-Bus. Kernel uevents wake the loop when a charger is plugged in or a battery reports a change. Firmware does not always report every percent, so a slow timer (once a minute by default) reads the level too. Each wakeup reads a few small files and writes only the signals whose value changed.
+The battery service reads `/sys/class/power_supply` directly, without a daemon (UPower) or D-Bus. Kernel uevents wake the loop when a charger is plugged in or a battery reports a change. Firmware does not always report every percent, so a slow timer (once a minute by default) reads the level too. Each wakeup reads a few small files and writes only the signals whose value changed.
 
 It needs the `battery` feature, which is on by default.
 
@@ -15,7 +15,7 @@ let battery = app.service(BatteryService::default())?;
 let label = text(move || format!("{}%", battery.percent().get()));
 ```
 
-## The handle
+## Handle
 
 ```rust
 impl Battery {
@@ -45,7 +45,7 @@ BatteryService::default()
     .sysfs_root("/sys/class/power_supply");  // for tests
 ```
 
-## How it reads
+## Implementation
 
 - Every entry under the root is read through its `uevent` file. Device-scoped supplies (mice, keyboards, phones) are skipped. Batteries with `PRESENT=0` are ignored. Any other supply that is online sets `on_ac`.
 - Energy (`ENERGY_*`, `POWER_NOW`) is preferred. Charge (`CHARGE_*`, `CURRENT_NOW`) times voltage is the fallback, and `CAPACITY` is used when neither is available. Several batteries are combined, weighted by energy, as UPower does.

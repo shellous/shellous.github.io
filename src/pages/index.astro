@@ -9,7 +9,7 @@ import '../styles/theme.css';
 const repo = 'https://github.com/shellous/shellous';
 const title = 'shellous: Wayland shells in Rust';
 const description =
-	'Build bars, panels, launchers and overlays for Wayland in Rust. Fine-grained reactivity, a GPU renderer that sleeps when idle, springs and tweens, services without threads.';
+	'A framework for building Wayland shells in Rust: bars, panels, launchers and overlays, with fine-grained reactivity, an OpenGL ES renderer with damage tracking, animations and system services.';
 
 // From the documented shellous release (see src/plugins/shellous-source.mjs).
 const { version, crates } = shellous();
@@ -27,43 +27,43 @@ zstack()
 const features = [
 	{
 		label: 'Reactivity',
-		title: 'Built once, updated in place',
-		body: 'Views run a single time. A signal change updates exactly the props bound to it: no virtual DOM, no rebuild, no diffing.',
+		title: 'Fine-grained reactivity',
+		body: 'A retained node tree whose props are bound to signals, memos or closures. A change updates the bound props without rebuilding the view.',
 		code: 'text(move || format!("{}%", battery.percent().get()))',
 		href: '/reactivity/signals/',
 	},
 	{
-		label: 'Idle',
-		title: 'An idle shell never wakes up',
-		body: 'No polling, no timeouts, no idle frames. Compositor events, kernel notifications and your own timers are the only wakeups.',
-		code: 'app.run()  // blocks while there is nothing to do',
-		href: '/architecture/overview/#what-stays-idle',
+		label: 'Event loop',
+		title: 'Event-driven loop',
+		body: 'A calloop loop that blocks with no timeout and does not poll. It wakes for compositor events, service sockets, timers and worker results; surfaces request frames only while animating.',
+		code: 'app.run()  // blocks until a source is ready',
+		href: '/architecture/overview/#wakeups',
 	},
 	{
 		label: 'Rendering',
-		title: 'Only the pixels that changed',
-		body: 'EGL and GLES 3.0, one instanced draw call of SDF quads, per-node damage and buffer age. Crisp at fractional scales.',
+		title: 'Damage-tracked rendering',
+		body: 'EGL and OpenGL ES 3.0 with instanced quads, per-node damage, partial repaint by buffer age and fractional scaling.',
 		code: 'eglSwapBuffersWithDamage',
 		href: '/architecture/rendering/',
 	},
 	{
 		label: 'Animation',
-		title: 'Motion where the value is defined',
-		body: 'Springs and tweens on any number, color, radius or length. In-between frames never touch the reactive graph.',
+		title: 'Springs and tweens',
+		body: 'Transitions declared on props where they are defined. Intermediate frames are stepped in the node tree without signal writes or effects.',
 		code: '(move || if open.get() { 36 } else { 20 }).spring()',
 		href: '/animation/transitions/',
 	},
 	{
 		label: 'Services',
-		title: 'System state as signals',
-		body: 'Workspaces, windows and battery, read from sockets and uevents in the main loop. No threads, no D-Bus, no polling.',
+		title: 'Compositor and battery',
+		body: 'Workspaces, monitors, the focused window and battery state as signals, updated from event sources in the shell’s loop.',
 		code: 'wm.active_workspace_on(output)',
 		href: '/services/overview/',
 	},
 	{
 		label: 'IPC',
-		title: 'Actions, not global hotkeys',
-		body: 'A shell offers named actions; users bind keys in their compositor. Works on Hyprland, Sway, river, niri and more.',
+		title: 'Named actions',
+		body: 'Actions offered over a Unix socket per shell and run with shellous msg from scripts or compositor key bindings.',
 		code: 'shellous msg wallpapers next',
 		href: '/ipc/actions/',
 	},
@@ -106,15 +106,17 @@ const features = [
 				<a href="https://docs.rs/shellous">API</a>
 				<a href={repo} class="gh">GitHub</a>
 				<button class="theme" type="button" aria-label="Toggle light and dark theme" title="Toggle theme">
-					<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"
-						><path fill="currentColor" d="M12 3a9 9 0 1 0 0 18V3Z"></path><circle
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                        <path fill="currentColor" d="M12 3a9 9 0 1 0 0 18V3Z"></path>
+                        <circle
 							cx="12"
 							cy="12"
 							r="8.25"
 							fill="none"
 							stroke="currentColor"
-							stroke-width="1.5"></circle></svg
-					>
+                            stroke-width="1.5">
+                        </circle>
+                    </svg>
 				</button>
 			</nav>
 		</header>
@@ -124,8 +126,7 @@ const features = [
 				<p class="eyebrow">Rust · Wayland · v{version}</p>
 				<h1>Wayland shells in Rust,<br /><em>reactive to the pixel.</em></h1>
 				<p class="lede">
-					shellous is a framework for bars, panels, launchers, wallpapers and overlays. Describe surfaces with small
-					builders, bind them to signals, and let a GPU renderer redraw only what changed. Then it sleeps.
+                    shellous is a Rust framework for building Wayland desktop components, including bars, panels, launchers, wallpapers and overlays. It provides declarative UI construction, fine-grained reactivity, animations, rendering and system integration.
 				</p>
 				<div class="actions">
 					<a class="btn primary" href="/start/quick-start/">Get started</a>
@@ -136,23 +137,22 @@ const features = [
 
 			<section class="wrap demo-section" aria-labelledby="demo-title">
 				<div class="section-head">
-					<h2 id="demo-title">The example bar, in your browser</h2>
+					<h2 id="demo-title">Example bar</h2>
 					<p>
-						A replica of <a href="/examples/bar/"><code>examples/bar.rs</code></a>. Each control maps to the shellous
-						call that does the same thing on the desktop.
+                        A browser reproduction of <a href="/examples/bar/"><code>examples/bar.rs</code></a>, using the same sizes, colors and animation parameters.
 					</p>
 				</div>
 				<BarDemo client:visible />
 				<div class="snippet">
-					<span class="caption">One workspace pill: a per-item memo, a spring and a tween.</span>
+					<span class="caption">The workspace pill in <code>examples/bar.rs</code>.</span>
 					<Code code={pill} lang="rust" themes={{ light: 'github-light-default', dark: 'github-dark-default' }} defaultColor={false} />
 				</div>
 			</section>
 
 			<section class="wrap" aria-labelledby="features-title">
 				<div class="section-head">
-					<h2 id="features-title">Small at rest. Precise in motion.</h2>
-					<p>Each change costs what it touches, and nothing at all when nothing happens.</p>
+					<h2 id="features-title">Features</h2>
+					<p>The main subsystems, with links to their documentation.</p>
 				</div>
 				<Features items={features} />
 			</section>
@@ -160,7 +160,7 @@ const features = [
 			<section class="wrap quick" aria-labelledby="quick-title">
 				<div class="section-head">
 					<h2 id="quick-title">Quick start</h2>
-					<p>A bar on every monitor with a springy hover, in one file.</p>
+					<p>A layer surface on each output with an animated hover state.</p>
 				</div>
 				<ol class="steps">
 					<li>
@@ -177,19 +177,18 @@ const features = [
 					</li>
 				</ol>
 				<p class="note">
-					Text needs a font you load yourself; the <a href="/start/quick-start/">full quick start</a> adds one, a clock
-					and more. Requirements and features are on the <a href="/start/installation/">installation</a> page.
+					Text requires a font loaded by the application; the <a href="/start/quick-start/">full quick start</a> adds one
+					and a clock. Requirements and features are on the <a href="/start/installation/">installation</a> page.
 				</p>
 			</section>
 
 			<section class="wrap" aria-labelledby="arch-title">
 				<div class="section-head">
-					<h2 id="arch-title">Small crates, one facade</h2>
+					<h2 id="arch-title">Crates</h2>
 					<p>
-						Use <code>shellous</code> for everything, or any layer on its own. <a href="/architecture/overview/"
-							>Architecture →</a
-						>
-					</p>
+                        The <code>shellous</code> crate re-exports the public API of the workspace crates,
+                        each of which can also be used on its own. <a href="/architecture/overview/">Architecture →</a
+                    ></p>
 				</div>
 				<ul class="crates">
 					{

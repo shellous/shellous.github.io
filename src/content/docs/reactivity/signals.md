@@ -3,7 +3,7 @@ title: Signals
 description: Reactive state that views, memos and effects subscribe to automatically.
 ---
 
-Fine-grained reactivity is the core of shellous. **Signals** hold state, **memos** derive and cache it, **effects** react to it, and **observers** let non-`'static` code like the renderer subscribe. A change reruns only the effects that read the changed value, and only if a value they depend on really changed. There is no view rebuild and no diffing.
+shellous state is held in a fine-grained reactive graph. **Signals** hold state, **memos** derive and cache it, **effects** react to it, and **observers** let non-`'static` code like the renderer subscribe. A change reruns only the effects that read the changed value; a memo whose recomputed value is equal stops the change there. There is no view rebuild and no diffing.
 
 ```rust
 use shellous::{effect, memo, signal};
@@ -21,7 +21,7 @@ workspace.set(2);                              // label unchanged: prints nothin
 pub fn signal<T: 'static>(value: T) -> Signal<T>
 ```
 
-A `Signal<T>` is `Copy`, so closures capture it by value. There is no `Rc`, no `.clone()` dance. **Reading inside an effect, memo or bound closure subscribes it.**
+A `Signal<T>` is `Copy`, so closures capture it by value, without `Rc` or explicit `.clone()` calls. **Reading inside an effect, memo or bound closure subscribes it.**
 
 | Method | |
 | --- | --- |
@@ -61,7 +61,7 @@ pub fn subscribe(&self, f: impl FnMut(&T) + 'static) -> Binding
 
 ## Lifetime
 
-Signals belong to the reactive **owner** that was current when they were created: a view, an `each` item, an effect run. They are disposed with it. A signal created at the top of `main` has no owner and lives for the whole program. That is the right place for state shared between surfaces, like a clock or a selection that must survive a popup closing.
+Signals belong to the reactive **owner** that was current when they were created: a view, an `each` item, an effect run. They are disposed with it. A signal created at the top of `main` has no owner and lives for the whole program. Create state shared between surfaces there, such as a clock or a selection that must survive a popup closing.
 
 `is_alive()` tells whether a signal still exists, and `dispose()` removes it early. **Reading or writing a disposed signal panics.** See [Ownership](/reactivity/ownership/).
 

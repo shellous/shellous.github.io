@@ -3,9 +3,9 @@ title: Compositor
 description: Workspaces, monitors and the focused window as signals, plus workspace switching. Hyprland is built in.
 ---
 
-The compositor service shows the compositor's state as signals: workspaces, monitors and the focused window. It also carries out requests like switching workspace. `Compositor` holds the state and is the same for every compositor. A **backend** fills it in and carries out requests, and `CompositorService` picks the backend for the running compositor.
+The compositor service exposes the compositor's state as signals: workspaces, monitors and the focused window. It also carries out requests like switching workspace. `Compositor` holds the state and is the same for every compositor. A **backend** fills it in and carries out requests, and `CompositorService` picks the backend for the running compositor.
 
-Hyprland is built in, behind the `hyprland` feature (on by default). On other compositors, starting the service returns `CompositorError::Unsupported`. Your shell can make the service optional, and layer surfaces, input and actions keep working everywhere.
+Hyprland is built in, behind the `hyprland` feature (on by default). On other compositors, starting the service returns `CompositorError::Unsupported`. A shell can make the service optional; layer surfaces, input and actions do not depend on it.
 
 ```rust
 use shellous::{App, CompositorService};
@@ -15,7 +15,7 @@ let wm = app.service(CompositorService)?;
 let active = wm.active_workspace();
 ```
 
-## The handle
+## Handle
 
 ```rust
 impl Compositor {
@@ -62,7 +62,7 @@ pub struct Window {
 
 ## Workspaces on one monitor
 
-A bar per monitor shows that monitor's workspaces. A memo filters the list, and is recomputed only when the compositor's list changes, which is rare:
+A bar per monitor shows that monitor's workspaces. A memo filters the list, and is recomputed only when the compositor's workspace list changes:
 
 ```rust
 fn workspaces(wm: Compositor, output: String) -> impl View {
@@ -81,7 +81,7 @@ fn workspaces(wm: Compositor, output: String) -> impl View {
 
 See the [bar example](/examples/bar/) for the `workspace` pill.
 
-## The Hyprland backend
+## Hyprland backend
 
 The backend is used when `HYPRLAND_INSTANCE_SIGNATURE` is set. It finds Hyprland's sockets in `$XDG_RUNTIME_DIR/hypr/<signature>/` (Hyprland 0.40+), falling back to `/tmp/hypr/<signature>/`.
 
@@ -89,7 +89,7 @@ The backend is used when `HYPRLAND_INSTANCE_SIGNATURE` is set. It finds Hyprland
 - **Then:** the `socket2` event stream, read in the calloop loop when it is readable. Frequent events (workspace switch, focus, title) update state directly from the event line. Structural ones (workspace created, window opened, output added) refetch the affected list once per batch of lines.
 - **Dispatch:** Lua syntax (`hl.dsp.focus({workspace = N})`) on Hyprland 0.57+, the old syntax (`workspace N`) before. Which one works is detected on first use.
 
-There are no threads and no polling: the service wakes only when Hyprland sends an event. If Hyprland closes the event socket, the backend logs a warning and the compositor state stays as it was.
+The backend uses no threads and does not poll: the service wakes only when Hyprland sends an event. Snapshots, refetches and dispatches use the request socket synchronously on the loop thread, with a 500 ms timeout. If Hyprland closes the event socket, the backend logs a warning and the compositor state stays as it was.
 
 | Hyprland events | Effect |
 | --- | --- |
@@ -100,7 +100,7 @@ There are no threads and no polling: the service wakes only when Hyprland sends 
 
 ## Writing a backend
 
-Other compositors can be supported with a custom backend. `Compositor::new(backend)` returns the handle and a `Store`, which the backend writes to. Each `Store` method notifies only on a real change:
+Other compositors can be supported with a custom backend. `Compositor::new(backend)` returns the handle and a `Store`, which the backend writes to. Each `Store` method notifies only when the value changes:
 
 ```rust
 // shellous::compositor::Backend

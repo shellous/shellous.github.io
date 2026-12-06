@@ -3,16 +3,16 @@ title: "Example: a bar"
 description: A walk through examples/bar.rs, with workspaces, window title, clock and battery on every monitor.
 ---
 
-`examples/bar.rs` is a complete top bar: one per monitor, with live workspaces, the focused window's title, a clock and a battery gauge. It is about 270 lines and uses most of shellous.
+`examples/bar.rs` is a top bar: one per monitor, with workspaces, the focused window's title, a clock and a battery gauge. It is about 300 lines and uses most of the public API.
 
 ```sh
 cargo run --example bar
 SHELLOUS_LOG=debug cargo run --example bar   # more output
 ```
 
-The surface itself is transparent. Three dark panels hang from the screen's top edge (left, centre, right), each with round bottom corners and fillets curving its sides into the top edge. When nothing happens, the process sleeps. The only wakeups are compositor events, kernel power-supply events, the minute timer, the battery recheck (once a minute) and pointer input.
+The surface itself is transparent. Three dark panels hang from the screen's top edge (left, centre, right), each with round bottom corners and fillets curving its sides into the top edge. Between events, the process is blocked in the event loop. It wakes for compositor events (including pointer input), kernel power-supply events, the minute timer and the battery recheck (once a minute).
 
-## `main`: services, surfaces, a timer
+## `main`
 
 ```rust include="examples/bar.rs" from="fn main()" to="let power = app" end="statement"
 ```
@@ -26,7 +26,7 @@ The surface itself is transparent. Three dark panels hang from the screen's top 
 
 The surface is `R` pixels taller than its exclusive zone. The extra strip holds the fillets that round the screen's top corners. Because the [input region follows what the view paints](/concepts/surfaces/#scale-size-and-regions), clicks on the transparent parts of that strip reach the windows below.
 
-## Workspaces: a keyed list with springs
+## Workspaces list
 
 ```rust include="examples/bar.rs" item="fn workspaces"
 ```
@@ -36,22 +36,22 @@ Each bar shows the workspaces on its own monitor. `active_workspace_on` follows 
 ```rust include="examples/bar.rs" item="fn workspace"
 ```
 
-- `is_active` is a **per-pill memo**. Switching workspace changes `active`, but only the two pills whose `is_active` flips do any work.
+- `is_active` is a **per-pill memo**. Switching workspace changes `active`, but only the two pills whose `is_active` flips update their props.
 - The width **springs** between 20 and 36 px, and the background and text colors cross-fade over 200 ms. Clicking a pill switches workspace; the pill animates once the compositor confirms.
 - A red dot marks workspaces with a fullscreen window: `show(fullscreen, || rect()...)`, layered on the pill with a `zstack`.
 
-## Title: cross-fading text in a gliding panel
+## Window title
 
 ```rust include="examples/bar.rs" item="fn title"
 ```
 
-The right panel has `.width(fit().animate(motion::NORMAL)).justify(Justify::End).clip()`. When the title changes, the old text fades out and the new one fades in, while the panel glides to the new width. It grows leftward, and while it is narrower than the new title, the title is cut on the left.
+The right panel has `.width(fit().animate(motion::NORMAL)).justify(Justify::End).clip()`. When the title changes, the old text fades out and the new one fades in, while the panel animates to the new width. It grows leftward, and while it is narrower than the new title, the title is cut on the left.
 
-## Clock: one text node per minute
+## Clock
 
-`text(clock)` binds the text directly to the signal: a fixed subscription, no effect. When the timer sets it, only that text node is laid out and redrawn. The timer is scheduled for the next minute boundary, not every second.
+`text(clock)` binds the text directly to the signal: a fixed subscription, no effect. When the timer sets it, that text node and its ancestors are re-measured and the changed region is repainted. The timer is scheduled for the next minute boundary, not every second.
 
-## Battery: thresholds, not percentages
+## Battery indicator
 
 The gauge's color is a memo over status and percent, so it changes only when the status changes or the charge crosses 15 %, not on every percent. The fill width is `pct(percent)`. The whole widget is inside `show(battery.present(), ...)`, so desktops show nothing. See [Battery](/services/battery/#example-a-gauge).
 

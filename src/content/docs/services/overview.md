@@ -1,9 +1,9 @@
 ---
 title: Services
-description: Watch part of the system and show it to the shell as signals, with no threads and no polling.
+description: Services expose system state as signals, driven by event sources in the shell's event loop.
 ---
 
-A **service** watches a part of the system (the compositor, the battery, audio, the network) and shows it to the shell as signals. shellous ships two: the [compositor service](/services/compositor/) and the [battery service](/services/battery/). Writing your own is a small trait.
+A **service** watches a part of the system (the compositor, the battery, audio, the network) and exposes it to the shell as signals. shellous includes two: the [compositor service](/services/compositor/) and the [battery service](/services/battery/). Other services implement the `Service` trait.
 
 ## Using a service
 
@@ -19,7 +19,7 @@ let _label = text(title);
 let _level = text(move || format!("{}%", battery.percent().get()));
 ```
 
-`App::service` starts the service and returns its **handle**: signals and request methods, usually `Copy`, cheap to move into any number of views. The service reads its current state immediately, so the first frame already shows real values. Each service type starts once: later calls return the same handle.
+`App::service` starts the service and returns its **handle**: signals and request methods, usually `Copy`, so it can be moved into any number of views. The service reads its current state immediately, so the first frame shows current values. Each service type starts once: later calls return the same handle.
 
 A service may fail to start, for example the compositor service on a compositor without a backend. Make it optional and keep going:
 
@@ -27,9 +27,9 @@ A service may fail to start, for example the compositor service on a compositor 
 let wm = app.service(CompositorService).inspect_err(|error| tracing::warn!(%error, "no compositor")).ok();
 ```
 
-## The rules services follow
+## Conventions
 
-So that a shell with many services stays cheap:
+The built-in services follow these conventions, which keep the cost of each additional service low. They are not enforced by the trait:
 
 - **No threads.** Sources are file descriptors or timers in the shell's calloop loop.
 - **No polling where the system notifies.** Wake on events; use a timer only for what the system does not report.
@@ -55,7 +55,7 @@ Source callbacks must not need the loop's data `D`: services are independent of 
 
 ## Writing a service
 
-This service reports whether a file exists, re-checking every few seconds. A real service would watch a file descriptor, such as inotify, a netlink socket or a D-Bus connection, instead of using a timer. The structure is the same:
+This service reports whether a file exists, re-checking every few seconds. A service for state the system reports through events would watch a file descriptor, such as inotify, a netlink socket or a D-Bus connection, instead of using a timer. The structure is the same:
 
 ```rust include="snippets/service.rs" region="service"
 ```

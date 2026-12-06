@@ -17,7 +17,7 @@ export default defineConfig({
 		starlight({
 			title: 'shellous',
 			description:
-				'Build Wayland shells (bars, panels, launchers, overlays) in Rust, with fine-grained reactivity and a GPU renderer that sleeps when idle.',
+				'A framework for building Wayland shells in Rust: bars, panels, launchers and overlays.',
 			logo: { src: './src/assets/shellous-github.svg', alt: '' },
 			favicon: '/favicon.svg',
 			customCss: ['./src/styles/fonts.css', './src/styles/theme.css'],

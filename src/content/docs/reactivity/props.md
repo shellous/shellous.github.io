@@ -14,18 +14,18 @@ rect().width(move || if wide.get() { 40 } else { 20 });
 rect().width((move || if wide.get() { 40 } else { 20 }).spring());
 ```
 
-## The cost model
+## Cost by value kind
 
-**The kind of value decides the cost:**
+The kind of value passed determines what is kept and what a change costs:
 
-| You pass | What happens | Cost |
+| Value | What happens | Cost |
 | --- | --- | --- |
-| A plain value | Written into the node once. Nothing is kept. | Zero after build |
+| A plain value | Written into the node once. Nothing is kept. | None after build |
 | A `Signal`, `ReadSignal` or `Memo` | One fixed subscription; no dependency tracking. | One call per change |
 | A closure | One effect, rerun when what it reads changes. | Dependency tracking per run |
 | Any of these, `animated` | The source sets the target; the tree steps the in-between frames. | No reactive work per frame |
 
-So prefer passing a signal or memo directly (`text(clock)`) over wrapping it in a closure (`text(move || clock.get())`). Use a closure when you transform or combine values.
+Prefer passing a signal or memo directly (`text(clock)`) over wrapping it in a closure (`text(move || clock.get())`). Use a closure when you transform or combine values.
 
 ## Conversions
 
@@ -45,7 +45,7 @@ The conversion applies to the values a signal or closure produces as well: `rect
 
 ## `Prop` for your own components
 
-For your own reusable components, `shellous::reactive` has the same idea in a reusable form: `Prop<T>`, which is either `Static(T)` or `Dynamic(Rc<dyn Fn() -> T>)`, and `IntoProp<T, M>`, implemented for plain values, closures, signals, read signals and memos.
+For reusable components, `shellous::reactive` provides the same mechanism as a type: `Prop<T>`, which is either `Static(T)` or `Dynamic(Rc<dyn Fn() -> T>)`, and `IntoProp<T, M>`, implemented for plain values, closures, signals, read signals and memos.
 
 ```rust include="snippets/props.rs"
 ```

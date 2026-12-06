@@ -3,7 +3,7 @@ title: Views
 description: The builder functions that describe a surface, and how a view becomes a retained tree.
 ---
 
-A **view** describes what a surface shows. You write it with small builder functions: `row()`, `text("hi")`, `rect().size(20, 20)`. A view runs **once**. It builds a retained tree of nodes and is consumed. After that, changes flow straight into the nodes through the signals, memos and closures you bound to their props. Nothing is rebuilt.
+A **view** describes what a surface shows. It is written with builder functions: `row()`, `text("hi")`, `rect().size(20, 20)`. A view runs **once**: it builds a retained tree of nodes and is consumed. After that, changes are written into the nodes through the signals, memos and closures bound to their props. Nothing is rebuilt.
 
 ```rust
 use shellous::{Align, Rgba, rect, row, text};
@@ -18,7 +18,7 @@ let bar = row()
     .child(text("hello").font_size(13));
 ```
 
-## The building blocks
+## Builders
 
 | Function | What it builds |
 | --- | --- |
@@ -64,12 +64,12 @@ fn clock(time: shellous::Signal<String>) -> impl View {
 ```
 
 :::tip[Functions that create state]
-When a view function creates signals or memos, it matters which reactive scope runs it. `Shell::mount(id, bar)` passes the function itself, and the shell calls it inside the surface's scope. Its state is then disposed with the surface. `per_output`, `surface_when`, `show` and friends always call your closure inside the right scope.
+When a view function creates signals or memos, it matters which reactive scope runs it. `Shell::mount(id, bar)` passes the function itself, and the shell calls it inside the surface's scope. Its state is then disposed with the surface. `per_output`, `surface_when` and the dynamic views (`show`, `either`, `keyed`, `each`) call your closure inside the scope that owns it.
 :::
 
-## Every prop takes a value, a signal or a closure
+## Prop values
 
-Every setter accepts a plain value, a `Signal`, `ReadSignal` or `Memo`, or a closure, and each costs only what it needs:
+Every setter accepts a plain value, a `Signal`, `ReadSignal` or `Memo`, or a closure. Each form keeps only what it needs:
 
 ```rust
 use shellous::{Animate, Rgba, rect, signal, text};
@@ -83,13 +83,13 @@ rect().width(40);                                 // plain value
 rect().width((move || if hovered.get() { 40 } else { 20 }).spring()); // animated closure
 ```
 
-See [Props and binding](/reactivity/props/) for the full cost model, and [Animation](/animation/transitions/) for `.spring()` and friends.
+See [Props and binding](/reactivity/props/) for the full cost model, and [Animation](/animation/transitions/) for `.spring()` and `.animate()`.
 
-## What a change costs
+## Update cost
 
-Changes are sorted by what they touch, cheapest first:
+Changes fall into two classes, cheapest first:
 
 1. **Transforms** (`opacity`, `translate_x`, `translate_y`) and **paint** (`background`, `radius`, `border_*`, text `color`, image `fit`) patch that node's quads in place.
 2. **Layout** (`width`, `height`, `padding`, `gap`, `grow`, `align`, `justify`, text content and size, structure) re-measures along the path to the root, then rebuilds the display list.
 
-Damage is computed per node, so only the changed pixels are repainted and sent to the compositor. Steady-state frames allocate nothing: layout, painting and damage reuse buffers kept on the tree.
+Damage is computed per node. The renderer repaints the region covering the damaged nodes and sends the damaged rectangles to the compositor (see [Rendering](/architecture/rendering/)). Layout, painting and damage reuse buffers kept on the tree, so a steady-state frame does not allocate in the tree.

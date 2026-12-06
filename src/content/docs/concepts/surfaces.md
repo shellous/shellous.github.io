@@ -5,7 +5,7 @@ description: Layer surfaces for bars, panels, wallpapers and overlays; toplevel 
 
 A surface is a rectangle the compositor shows. shellous creates two kinds:
 
-- **Layer surfaces** (`zwlr_layer_shell_v1`) sit on one of four z-layers, anchored to screen edges. They are used for bars, panels, docks, wallpapers, notifications, launchers and lock screens. This is what shells are made of.
+- **Layer surfaces** (`zwlr_layer_shell_v1`) sit on one of four z-layers, anchored to screen edges. They are used for bars, panels, docks, wallpapers, notifications, launchers and lock screens.
 - **Toplevel windows** (`xdg_toplevel`) are ordinary application windows, managed and decorated by the compositor.
 
 Both are described by a config. `per_output`, `surface_when` and `Shell::create_surface` accept a config or its builder.
@@ -92,11 +92,11 @@ Negative sizes are rejected by `build()`. Windows need the compositor's `xdg_wm_
 
 ## Scale, size and regions
 
-- **Fractional scaling.** Every surface gets a viewport and, when the compositor offers `wp_fractional_scale_v1`, a fractional scale (in 120ths). Buffers are allocated at `size × scale`, rounded, so text and edges stay sharp at 125 % or 150 %. Without the protocol, the integer `preferred_buffer_scale` is used.
+- **Fractional scaling.** When the compositor offers `wp_viewporter`, every surface gets a viewport whose destination is its logical size, and with `wp_fractional_scale_v1` also a fractional scale (in 120ths). Buffers are allocated at `size × scale`, rounded, so one buffer pixel maps to one output pixel at scales such as 125 % or 150 %. Without these protocols, the integer `preferred_buffer_scale` is used.
 - **Input region.** With a mounted view, input is taken only where the view paints or handles the pointer. The `bar` example uses this: its surface is taller than its exclusive zone, so rounded "fillets" can hang below the bar, yet clicks there still reach the windows.
 - **Opaque region.** It follows the root background. An opaque wallpaper lets the compositor skip whatever is behind it.
 - **Closing.** If the compositor closes a layer surface (its output went away, for example), `per_output` destroys its copy and `surface_when` sets its `open` signal to `false`.
 
 :::note
-Popups attached to a parent (`xdg_popup`) are not supported yet. Menus and dropdowns can be built today as layer surfaces with [`surface_when`](/concepts/app/#surface_when).
+Popups attached to a parent (`xdg_popup`) are not supported yet. Menus and dropdowns can be built as layer surfaces with [`surface_when`](/concepts/app/#surface_when).
 :::

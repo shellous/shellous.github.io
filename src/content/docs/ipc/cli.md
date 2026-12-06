@@ -43,9 +43,9 @@ wallpaper
 
 Errors name the problem, for example: `no running shell offers action 'x' (see `shellous list`)` or `no running shell with app id 'x'`.
 
-## In your own binary
+## Embedding the CLI
 
-The command line is a library function, so your shell's own binary can offer the same commands:
+The command line is a library function, so a shell's own binary can offer the same commands:
 
 ```rust include="snippets/cli.rs"
 ```
