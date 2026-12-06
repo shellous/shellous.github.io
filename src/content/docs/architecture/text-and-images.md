@@ -11,7 +11,7 @@ description: Fonts, shaping and the glyph atlas; image decoding, scaling and mem
 - **Shaping.** Each line is shaped with the font's kerning (`kern` and GPOS) and standard ligatures. `\n` starts a new line; there is no wrapping. Glyphs are positioned in buffer pixels, and the measured size is reported in logical pixels.
 - **Atlas.** Glyphs are rasterized as 8-bit coverage, unhinted, into one shared 1024×1024 atlas per thread with shelf packing and 1 px padding. The cache is keyed by font, glyph and pixel size. When the atlas fills up, it is reset and refilled with what is on screen.
 
-The choice of font dominates a small shell's memory. A compact font with only the scripts you show is the best optimisation available. The examples use Satoshi Regular (49 KB).
+The choice of font dominates a small shell's memory. A compact font with only the scripts you show is the best optimisation available. The examples use Violet Sans Regular (43 KB).
 
 ## Images
 

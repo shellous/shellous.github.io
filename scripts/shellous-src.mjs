@@ -155,10 +155,13 @@ const info = {
 writeFileSync(join(cache, 'shellous.json'), JSON.stringify(info, null, '\t') + '\n');
 
 // The snippets embed the example font, as a user's project would.
-const font = join(info.facade, 'examples/assets/Satoshi-Regular.otf');
+const font = join(info.facade, 'examples/assets/VioletSans-Regular.otf');
 if (existsSync(font)) {
 	mkdirSync(join(snippets, 'assets'), { recursive: true });
-	copyFileSync(font, join(snippets, 'assets/Satoshi-Regular.otf'));
+	copyFileSync(font, join(snippets, 'assets/VioletSans-Regular.otf'));
+} else {
+	// Older shellous releases do not ship it.
+	console.warn(`[shellous] ${font} not found: \`pnpm check:snippets\` needs a shellous source that has it`);
 }
 
 // Astro caches rendered Markdown by file content, so a page whose included

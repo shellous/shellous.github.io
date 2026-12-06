@@ -213,7 +213,7 @@
 			radial-gradient(90% 120% at 10% 100%, hsl(250 35% 45% / 0.6), transparent 60%),
 			linear-gradient(160deg, #2a2233, #14131a);
 		border: 1px solid var(--sh-line);
-		font-family: 'Satoshi', sans-serif;
+		font-family: 'Violet Sans', sans-serif;
 		font-weight: 400;
 	}
 	/* zstack().align(Align::Start): three groups overlaid on one surface. */

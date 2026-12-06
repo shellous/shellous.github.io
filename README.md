@@ -80,7 +80,7 @@ src/pages/index.astro          landing page
 src/components/                BarDemo.svelte (the one client-side island), Features.svelte (static)
 src/content/docs/              documentation (Markdown)
 src/styles/                    theme tokens (light/dark) and fonts
-public/fonts/                  Satoshi (ITF Free Font License)
+public/fonts/                  Violet Sans (SIL Open Font License 1.1)
 .github/workflows/deploy.yml   GitHub Pages deployment
 ```
 
@@ -107,4 +107,4 @@ The notify workflow waits until crates.io has that version, then triggers a depl
 
 ## Licenses
 
-Website content: MIT, like shellous. Satoshi is © Indian Type Foundry, used under the ITF Free Font License (`public/fonts/Satoshi-LICENSE.txt`).
+Website content: MIT, like shellous. Violet Sans is © The Violet Sans Project Authors, used under the SIL Open Font License 1.1 (`public/fonts/VioletSans-LICENSE.txt`).

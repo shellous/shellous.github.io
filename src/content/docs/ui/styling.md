@@ -81,7 +81,7 @@ shellous **never looks up system fonts**. You load font files or bytes yourself,
 use shellous::{Font, set_default_font, text};
 
 // Built into the binary.
-static UI_FONT: &[u8] = include_bytes!("../assets/Satoshi-Regular.otf");
+static UI_FONT: &[u8] = include_bytes!("../assets/VioletSans-Regular.otf");
 set_default_font(Font::from_static(UI_FONT)?);
 
 // Or loaded at runtime.
@@ -98,5 +98,5 @@ let code = text("fn main()").font(&mono);
 All three return `Result<Font, FontError>` (`Io` or `Parse`). Only face index 0 of a collection is used. `set_default_font` applies **per thread**; shells run their UI on one thread, so call it once at the start of `main`. Text without any font is not drawn, and a warning is logged.
 
 :::tip[Memory]
-Font choice dominates a small shell's memory. A compact font containing only the scripts you show keeps memory low: the examples use Satoshi Regular, which is 49 KB.
+Font choice dominates a small shell's memory. A compact font containing only the scripts you show keeps memory low: the examples use Violet Sans Regular, which is 43 KB.
 :::

@@ -41,7 +41,7 @@ export default defineConfig({
 					tag: 'link',
 					attrs: {
 						rel: 'preload',
-						href: '/fonts/Satoshi-Variable.woff2',
+						href: '/fonts/VioletSans-Regular.woff2',
 						as: 'font',
 						type: 'font/woff2',
 						crossorigin: '',

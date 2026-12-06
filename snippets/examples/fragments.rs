@@ -74,7 +74,7 @@ fn views() {
 }
 
 fn font() -> Result<(), FontError> {
-    static UI_FONT: &[u8] = include_bytes!("../assets/Satoshi-Regular.otf");
+    static UI_FONT: &[u8] = include_bytes!("../assets/VioletSans-Regular.otf");
     set_default_font(Font::from_static(UI_FONT)?);
     let mono = Font::from_path("/x.ttf")?;
     let code = text("fn main()").font(&mono);

@@ -8,7 +8,7 @@ use shellous::{
 };
 
 // docs:start font
-static FONT: &[u8] = include_bytes!("../assets/Satoshi-Regular.otf");
+static FONT: &[u8] = include_bytes!("../assets/VioletSans-Regular.otf");
 // docs:end
 
 const BASE: Rgba = Rgba::hex(0x1e1e2eff);

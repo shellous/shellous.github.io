@@ -4,7 +4,7 @@
  * [data-theme='light'] switches.
  */
 :root {
-	--sl-font: 'Satoshi';
+	--sl-font: 'Violet Sans';
 	--sl-font-mono: ui-monospace, 'JetBrains Mono', 'Cascadia Code', 'SF Mono', Menlo, monospace;
 
 	/* dark */

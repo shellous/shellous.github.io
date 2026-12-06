@@ -19,7 +19,7 @@ shellous = "{{req}}"
 
 ## 2. Pick a font
 
-shellous never looks up system fonts: you load font files or bytes yourself. That keeps startup free of file lookups and makes sure the font is exactly the one you chose. Copy any `.otf` or `.ttf` into `assets/` (this page uses Satoshi, the font of the shellous examples) and embed it:
+shellous never looks up system fonts: you load font files or bytes yourself. That keeps startup free of file lookups and makes sure the font is exactly the one you chose. Copy any `.otf` or `.ttf` into `assets/` (this page uses Violet Sans, the font of the shellous examples) and embed it:
 
 ```rust include="snippets/quickstart.rs" region="font"
 ```

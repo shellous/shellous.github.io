@@ -1,16 +1,10 @@
-/* Satoshi by Indian Type Foundry (ITF Free Font License, see /fonts/Satoshi-LICENSE.txt).
-   The same face shellous uses in its examples. */
+/* Violet Sans by Violet Office (SIL Open Font License 1.1, see /fonts/VioletSans-LICENSE.txt).
+   The same face shellous uses in its examples. It has one weight: bold and
+   italic text is synthesized by the browser. */
 @font-face {
-	font-family: 'Satoshi';
-	src: url('/fonts/Satoshi-Variable.woff2') format('woff2');
-	font-weight: 300 900;
+	font-family: 'Violet Sans';
+	src: url('/fonts/VioletSans-Regular.woff2') format('woff2');
+	font-weight: 400;
 	font-style: normal;
-	font-display: swap;
-}
-@font-face {
-	font-family: 'Satoshi';
-	src: url('/fonts/Satoshi-VariableItalic.woff2') format('woff2');
-	font-weight: 300 900;
-	font-style: italic;
 	font-display: swap;
 }
