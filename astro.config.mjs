@@ -100,6 +100,7 @@ export default defineConfig({
 					label: 'Reference',
 					items: [
 						'reference/api',
+						{ label: 'Cheatsheet', link: '/cheatsheet/' },
 						{ label: 'Rustdoc on docs.rs', link: 'https://docs.rs/shellous', badge: '↗' },
 					],
 				},

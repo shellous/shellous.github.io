@@ -13,6 +13,7 @@
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { renderCrate } from './api-sheet.mjs';
 import { crate, fail, localDependency, root, vendored, writeSnippetCrate } from './snippet-crate.mjs';
 
 async function latestRelease() {
@@ -124,6 +125,24 @@ for (const f of readdirSync(join(facade, 'examples')).filter((f) => f.endsWith('
 	copyFileSync(join(facade, 'examples', f), join(vendored, 'examples', f));
 }
 writeFileSync(join(vendored, 'shellous.json'), JSON.stringify(info, null, '\t') + '\n');
+
+// The public API of every crate, as declarations, for the cheatsheet page.
+// rustdoc's JSON output is unstable; RUSTC_BOOTSTRAP lets the stable
+// toolchain produce it. It sees macro-generated items too.
+// Modules shown as one line: shellous-gfx's generated OpenGL ES bindings.
+const collapse = ['shellous_gfx::gl'];
+mkdirSync(join(vendored, 'api'), { recursive: true });
+for (const p of pkgs) {
+	const doc = spawnSync(
+		'cargo',
+		['rustdoc', '-q', '--lib', '-p', `${p.name}@${p.version}`, '--manifest-path', join(crate, 'Cargo.toml'), '--', '-Zunstable-options', '--output-format', 'json'],
+		{ stdio: ['ignore', 'inherit', 'inherit'], env: { ...process.env, RUSTC_BOOTSTRAP: '1' } },
+	);
+	if (doc.status !== 0) fail(`rustdoc failed for ${p.name}`);
+	const file = p.name.replaceAll('-', '_');
+	const json = JSON.parse(readFileSync(join(crate, 'target/doc', `${file}.json`), 'utf8'));
+	writeFileSync(join(vendored, 'api', `${p.name}.rs`), renderCrate(json, { collapse }));
+}
 
 // The snippets embed the example font, as a user's project would.
 const font = join(facade, 'examples/assets/VioletSans-Regular.otf');

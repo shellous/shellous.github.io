@@ -7,6 +7,8 @@ The complete API is documented with Rustdoc on [docs.rs](https://docs.rs/shellou
 
 <a class="api-cta" href="https://docs.rs/shellous/{{version}}/shellous/">Open the <code>shellous</code> docs on docs.rs →</a>
 
+For every public signature on one page, without the docs, see the [cheatsheet](/cheatsheet/).
+
 ## Crates
 
 <!-- shellous:crates -->

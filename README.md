@@ -40,6 +40,7 @@ The site documents the shellous release **vendored in `vendor/shellous/`**, whic
 vendor/shellous/shellous.json   version, features, usage text, modules, crate list
 vendor/shellous/examples/*.rs   the example sources (bar.rs, wallpaper.rs)
 vendor/shellous/src/lib.rs      the facade's lib.rs (landing page example, modules)
+vendor/shellous/api/*.rs        every crate's public API as declarations (the cheatsheet)
 ```
 
 **Updating to a new release** is a deliberate step:
@@ -64,6 +65,7 @@ Filled in from the vendored copy at build time:
 | Facade modules (API page) | `pub mod` / `pub use … as …` in shellous's `src/lib.rs` |
 | `shellous msg` usage text | `USAGE` in `shellous-ipc/src/client.rs` |
 | Landing page quick start | The first example in shellous's `src/lib.rs` docs |
+| Cheatsheet (`/cheatsheet/`) | Every public item of every crate, from rustdoc's JSON output |
 
 In Markdown, that looks like this (`src/plugins/markdown-shellous.mjs` has the full list):
 
@@ -81,6 +83,8 @@ Excerpts are found by item name or by text anchors, not line numbers. If one dis
 
 **Snippets.** Longer code samples in the guides live in `snippets/examples/*.rs`, are included into the pages from there, and are compiled by `pnpm check:snippets` against exactly the vendored version (`shellous = "=X.Y.Z"`), in CI before every deploy. The font they embed is in `snippets/assets/`. `// docs:start name` … `// docs:end` marks the part of a file a page shows. `snippets/examples/fragments.rs` collects small one-liners from the guides: it is only compiled, not included.
 
+**Cheatsheet.** `pnpm sync` runs rustdoc with JSON output on each crate (`RUSTC_BOOTSTRAP=1` lets the stable toolchain do that) and `scripts/api-sheet.mjs` turns it into Rust declarations without bodies or docs, one file per crate in `vendor/shellous/api/`. Because rustdoc sees macro-expanded code, macro-generated methods are included. API changes show up in `git diff vendor/`. `src/pages/cheatsheet.astro` renders the files, one box per type, trait and module, split at their `// @section` lines. Modules listed in `collapse` in `scripts/sync-shellous.mjs` (the generated GL bindings) show as one line.
+
 **Still manual:** the prose, short inline code in the text, and the small code strings on the landing page (`src/pages/index.astro`, `src/components/BarDemo.svelte`). The Cargo `description` of each crate shows on the landing page and the API page, so keep those in good shape in shellous.
 
 ## Layout
@@ -91,6 +95,7 @@ astro.config.mjs               Starlight config, sidebar, code theme
 vendor/shellous/              the documented shellous content (committed; refreshed by `pnpm sync`)
 scripts/sync-shellous.mjs      `pnpm sync`: refreshes vendor/shellous from crates.io or a local workspace
 scripts/snippet-crate.mjs      writes the crate `pnpm check:snippets` compiles
+scripts/api-sheet.mjs          rustdoc JSON -> declarations, for the cheatsheet
 src/plugins/                   reads vendor/shellous and fills the Markdown
 snippets/examples/             compile-checked code samples included by the docs
 src/pages/index.astro          landing page

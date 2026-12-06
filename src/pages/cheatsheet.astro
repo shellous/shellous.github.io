@@ -1,0 +1,234 @@
+---
+// Every public item of every shellous crate on one page, as declarations.
+// The signatures come from vendor/shellous/api/, which `pnpm sync`
+// regenerates from rustdoc (scripts/api-sheet.mjs), so this page follows the
+// vendored release without editing.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Code } from 'astro:components';
+import { apiSheet, shellous } from '../plugins/shellous-source.mjs';
+
+const { version } = shellous();
+const crates = apiSheet();
+
+// One hue per crate, like the colored modules of a raylib cheatsheet.
+const hues = [14, 200, 140, 280, 40, 320, 175, 240, 90, 0, 220, 60];
+
+/**
+ * Box title: a type or trait by name, with its module if it is not at the
+ * crate root; a module's loose items by the module's path in the crate.
+ */
+function title(path: string) {
+	const segments = path.split('::');
+	const leaf = segments.at(-1)!;
+	// Types and traits are UpperCamelCase, modules snake_case.
+	if (/^[A-Z]/.test(leaf)) return { name: leaf, note: segments.slice(1, -1).join('::') };
+	return segments.length === 1
+		? { name: segments[0], note: 'crate root' }
+		: { name: segments.slice(1).join('::'), note: 'mod' };
+}
+---
+
+<StarlightPage
+	frontmatter={{
+		title: 'Cheatsheet',
+		description: `Every public signature of shellous ${version}, on one page, by crate.`,
+		template: 'splash',
+	}}
+>
+	<div class="cheatsheet">
+		<p class="lede">
+			Every public function, type and trait of shellous <strong>{version}</strong>, as declarations, by
+			crate. Docs are on <a href={`https://docs.rs/shellous/${version}/shellous/`}>docs.rs</a>.
+		</p>
+		<nav class="crate-nav" aria-label="Crates">
+			{
+				crates.map((c, i) => (
+					<a href={`#${c.name}`} style={`--hue: ${hues[i % hues.length]}`}>
+						{c.name}
+					</a>
+				))
+			}
+		</nav>
+
+		{
+			crates.map((c, i) => (
+				<section class="crate" id={c.name} style={`--hue: ${hues[i % hues.length]}`}>
+					<h2 class="crate-head">
+						<span class="crate-name">{c.name}</span>
+						<span class="crate-version">{c.version}</span>
+						<span class="crate-desc">{c.description}</span>
+						<a class="crate-docs" href={`https://docs.rs/${c.name}/${c.version}`}>
+							docs.rs
+						</a>
+					</h2>
+					<div class="boxes">
+						{c.sections.map((s) => {
+							const t = title(s.path);
+							return (
+								<article class="box">
+									<h3>
+										{t.name} {t.note && <span>{t.note}</span>}
+									</h3>
+									<Code
+										code={s.code}
+										lang="rust"
+										themes={{ light: 'github-light-default', dark: 'github-dark-default' }}
+										defaultColor={false}
+									/>
+								</article>
+							);
+						})}
+					</div>
+				</section>
+			))
+		}
+	</div>
+</StarlightPage>
+
+<style is:global>
+	/* The splash template caps the content at 67.5rem; the boxes want more. */
+	html:not([data-has-sidebar]):has(.cheatsheet) {
+		--sl-content-width: 120rem;
+	}
+	.cheatsheet .astro-code,
+	.cheatsheet .astro-code span {
+		color: var(--shiki-light);
+	}
+	:root[data-theme='dark'] .cheatsheet .astro-code,
+	:root[data-theme='dark'] .cheatsheet .astro-code span {
+		color: var(--shiki-dark);
+	}
+</style>
+
+<style>
+	/* Each crate (and its chip) sets --hue. */
+	.cheatsheet :is(.crate, .crate-nav a) {
+		--cs-accent: hsl(var(--hue) 75% 34%);
+		--cs-tint: hsl(var(--hue) 60% 50% / 0.07);
+	}
+	:global(:root[data-theme='dark']) .cheatsheet :is(.crate, .crate-nav a) {
+		--cs-accent: hsl(var(--hue) 70% 66%);
+		--cs-tint: hsl(var(--hue) 60% 60% / 0.08);
+	}
+
+	.lede {
+		color: var(--sl-color-gray-2);
+		max-width: 50rem;
+	}
+
+	.crate-nav {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+	}
+	.crate-nav a {
+		font-family: var(--__sl-font-mono);
+		font-size: var(--sl-text-xs);
+		padding: 0.2rem 0.55rem;
+		border-radius: 999px;
+		border: 1px solid var(--cs-accent);
+		color: var(--cs-accent);
+		background: var(--cs-tint);
+		text-decoration: none;
+	}
+	.crate-nav a:hover {
+		background: var(--cs-accent);
+		color: var(--sl-color-black);
+	}
+
+	.crate {
+		margin-top: 2.5rem;
+		scroll-margin-top: calc(var(--sl-nav-height) + 1rem);
+	}
+	.crate-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.25rem 0.75rem;
+		margin: 0 0 0.9rem;
+		padding-bottom: 0.4rem;
+		border-bottom: 2px solid var(--cs-accent);
+		font-size: var(--sl-text-base);
+		font-weight: 400;
+		line-height: 1.3;
+	}
+	.crate-name {
+		font-family: var(--__sl-font-mono);
+		font-size: var(--sl-text-xl);
+		font-weight: 700;
+		color: var(--cs-accent);
+	}
+	.crate-version {
+		font-family: var(--__sl-font-mono);
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+	}
+	.crate-desc {
+		color: var(--sl-color-gray-2);
+		font-size: var(--sl-text-sm);
+		flex: 1 1 20rem;
+	}
+	.crate-docs {
+		font-size: var(--sl-text-sm);
+	}
+
+	/* Boxes flow down columns, as many as fit. */
+	.boxes {
+		columns: 30rem;
+		column-gap: 1rem;
+	}
+	.box {
+		break-inside: avoid;
+		margin: 0 0 1rem;
+		border: 1px solid var(--sl-color-hairline);
+		border-top: 3px solid var(--cs-accent);
+		border-radius: 0.4rem;
+		background: var(--cs-tint);
+		overflow: hidden;
+	}
+	.box h3 {
+		margin: 0;
+		padding: 0.35rem 0.7rem;
+		font-family: var(--__sl-font-mono);
+		font-size: var(--sl-text-sm);
+		font-weight: 700;
+		color: var(--sl-color-white);
+		border-bottom: 1px solid var(--sl-color-hairline);
+	}
+	.box h3 span {
+		font-weight: 400;
+		color: var(--sl-color-gray-3);
+		font-size: var(--sl-text-xs);
+		margin-inline-start: 0.4rem;
+	}
+	.box :global(pre.astro-code) {
+		margin: 0;
+		padding: 0.5rem 0.7rem 0.6rem;
+		background: transparent !important;
+		border: 0;
+		font-size: 0.75rem;
+		line-height: 1.5;
+		overflow: visible;
+	}
+	/* Long signatures wrap, continuing indented past their first line. */
+	.box :global(pre.astro-code code) {
+		display: block;
+		white-space: normal;
+	}
+	.box :global(pre.astro-code .line) {
+		display: block;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+		padding-inline-start: 8ch;
+		text-indent: -8ch;
+	}
+	.box :global(pre.astro-code .line:empty) {
+		display: none;
+	}
+
+	@media (max-width: 40rem) {
+		.boxes {
+			columns: 1;
+		}
+	}
+</style>

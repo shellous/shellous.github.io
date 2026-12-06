@@ -209,9 +209,13 @@
 		border-radius: var(--sh-radius);
 		overflow: hidden;
 		background:
-			radial-gradient(120% 140% at 85% 0%, hsl(14 60% 62% / 0.55), transparent 55%),
-			radial-gradient(90% 120% at 10% 100%, hsl(250 35% 45% / 0.6), transparent 60%),
-			linear-gradient(160deg, #2a2233, #14131a);
+            radial-gradient(100% 160% at 50% -15%, #91a9be, transparent 100%),
+            radial-gradient(90% 140% at 0% 100%, #39465b, transparent 100%),
+            linear-gradient(180deg, #667b92, #303949);
+
+box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+
+box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
 		border: 1px solid var(--sh-line);
 		font-family: 'Violet Sans', sans-serif;
 		font-weight: 400;

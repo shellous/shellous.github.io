@@ -23,6 +23,26 @@ export function shellous() {
 	return info;
 }
 
+/**
+ * The public API of every crate (vendor/shellous/api/<crate>.rs, written by
+ * scripts/api-sheet.mjs), split at its `// @section <path>` markers:
+ * `[{ name, version, description, sections: [{ path, code }] }]`.
+ */
+export function apiSheet() {
+	return shellous().crates.map((c) => {
+		const file = join(vendored, 'api', `${c.name}.rs`);
+		if (!existsSync(file)) throw new Error(`vendor/shellous/api/${c.name}.rs is missing: run \`pnpm sync\``);
+		const sections = readFileSync(file, 'utf8')
+			.split(/^\/\/ @section /m)
+			.filter((s) => s.trim())
+			.map((s) => {
+				const nl = s.indexOf('\n');
+				return { path: s.slice(0, nl).trim(), code: s.slice(nl + 1).trimEnd() };
+			});
+		return { ...c, sections };
+	});
+}
+
 /** The cargo requirement users write: `0.1` for 0.x releases, `1` from 1.0. */
 export function requirement(version = shellous().version) {
 	const [major, minor] = version.split('.');

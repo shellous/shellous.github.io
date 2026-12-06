@@ -103,6 +103,7 @@ const features = [
 			<nav aria-label="Main">
 				<a href="/start/introduction/">Docs</a>
 				<a href="/examples/bar/">Examples</a>
+				<a href="/cheatsheet/">Cheatsheet</a>
 				<a href="https://docs.rs/shellous">API</a>
 				<a href={repo} class="gh">GitHub</a>
 				<button class="theme" type="button" aria-label="Toggle light and dark theme" title="Toggle theme">
@@ -123,10 +124,10 @@ const features = [
 
 		<main id="main">
 			<section class="hero wrap">
-				<p class="eyebrow">Rust · Wayland · v{version}</p>
+				<p class="eyebrow">shellous v{version}</p>
 				<h1>Wayland shells in Rust,<br /><em>reactive to the pixel.</em></h1>
 				<p class="lede">
-                    shellous is a Rust framework for building Wayland desktop components, including bars, panels, launchers, wallpapers and overlays. It provides declarative UI construction, fine-grained reactivity, animations, rendering and system integration.
+                    shellous is a Rust framework for building Wayland desktop components, including bars, panels, launchers, wallpapers, and overlays. It provides declarative UI construction, fine-grained reactivity, animations, rendering and system integration.
 				</p>
 				<div class="actions">
 					<a class="btn primary" href="/start/quick-start/">Get started</a>
@@ -144,7 +145,7 @@ const features = [
 				</div>
 				<BarDemo client:visible />
 				<div class="snippet">
-					<span class="caption">The workspace pill in <code>examples/bar.rs</code>.</span>
+					<span class="caption">The workspace pill in <a href="/examples/bar/#workspaces-list"><code>examples/bar.rs</code></a>.</span>
 					<Code code={pill} lang="rust" themes={{ light: 'github-light-default', dark: 'github-dark-default' }} defaultColor={false} />
 				</div>
 			</section>
