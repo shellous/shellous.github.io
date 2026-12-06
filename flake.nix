@@ -1,5 +1,5 @@
 {
-  description = "Shellous website: Astro + Starlight + Svelte, with the Rustdoc API reference";
+  description = "Shellous website: Astro + Starlight + Svelte";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 

@@ -39,9 +39,9 @@ In the picker, arrows or `h/j/k/l` move the selection, `Home`/`End` (`g`/`G`) ju
 
 ## Picker
 
-The picker builds a header and a grid of rows inside a scrolling column:
+The picker builds a header and puts the grid of rows in a scroll box that fills the rest of the panel:
 
-```rust include="examples/wallpaper.rs" from=".scroll_y(offset)" to=".scroll_y(offset)"
+```rust include="examples/wallpaper.rs" from="let rows: Vec<_> = rows.collect();" to=".child(scroll_y("
 ```
 
 Its root handles the keyboard. Since the surface has `KeyboardInteractivity::Exclusive`, every key comes here while the picker is open:

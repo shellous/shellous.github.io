@@ -1,6 +1,7 @@
-// Reads the shellous source recorded by scripts/shellous-src.mjs, and cuts
-// pieces out of it for the docs: whole files, marked regions, Rust items and
-// the crate-level doc example.
+// Reads the shellous content vendored in vendor/shellous (written by
+// scripts/sync-shellous.mjs), and cuts pieces out of it for the docs: whole
+// files, marked regions, Rust items and the crate-level doc example. Nothing
+// here touches the network: the site only changes when vendor/ does.
 
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -8,14 +9,15 @@ import { join } from 'node:path';
 // The project root. Not relative to this file: Astro bundles it into dist/ for
 // prerendering. Astro runs from the project root.
 const root = process.cwd();
-const infoPath = join(root, '.cache/shellous.json');
+const vendored = join(root, 'vendor/shellous');
+const infoPath = join(vendored, 'shellous.json');
 
 let info;
-/** Version, crate roots, features, CLI usage: see scripts/shellous-src.mjs. */
+/** Version, features, CLI usage, modules, crates: see scripts/sync-shellous.mjs. */
 export function shellous() {
 	if (info) return info;
 	if (!existsSync(infoPath)) {
-		throw new Error('.cache/shellous.json is missing: run `pnpm sync` (inside `nix develop`) first');
+		throw new Error('vendor/shellous/shellous.json is missing: run `pnpm sync` (inside `nix develop`)');
 	}
 	info = JSON.parse(readFileSync(infoPath, 'utf8'));
 	return info;
@@ -28,16 +30,13 @@ export function requirement(version = shellous().version) {
 }
 
 /**
- * Reads a file: `snippets/...` from this repository, anything else from a
- * shellous crate (the facade unless `crate` names another one).
+ * Reads a file: `snippets/...` from this repository, anything else from the
+ * vendored shellous crate (vendor/shellous: `examples/*.rs`, `src/lib.rs`).
  */
-export function readSource(path, crate) {
-	if (path.startsWith('snippets/')) return readFileSync(join(root, path), 'utf8');
-	const info = shellous();
-	const dir = crate ? info.crates.find((c) => c.name === crate)?.root : info.facade;
-	if (!dir) throw new Error(`unknown crate ${crate}`);
-	const file = join(dir, path);
-	if (!existsSync(file)) throw new Error(`${path} does not exist in ${crate ?? 'shellous'} ${info.version}`);
+export function readSource(path) {
+	const own = path.startsWith('snippets/');
+	const file = join(own ? root : vendored, path);
+	if (!existsSync(file)) throw new Error(`${path} does not exist${own ? '' : ' in vendor/shellous'}`);
 	return readFileSync(file, 'utf8');
 }
 
@@ -153,8 +152,8 @@ export function between(text, from, to, end) {
 }
 
 /** The first code example of the crate-level `//!` docs, as rustdoc shows it. */
-export function crateExample(crate) {
-	const lines = readSource('src/lib.rs', crate)
+export function crateExample() {
+	const lines = readSource('src/lib.rs')
 		.split('\n')
 		.filter((l) => /^\s*\/\/!/.test(l))
 		.map((l) => l.replace(/^\s*\/\/! ?/, ''));

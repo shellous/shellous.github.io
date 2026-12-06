@@ -2,10 +2,7 @@ use std::error::Error;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use shellous::calloop::timer::{TimeoutAction, Timer};
-use shellous::{
-    Align, Animate, App, Font, Layer, LayerAnchor, LayerConfig, Rgba, Size, motion, rect, row,
-    set_default_font, signal, spacer, text,
-};
+use shellous::prelude::*;
 
 // docs:start font
 static FONT: &[u8] = include_bytes!("../assets/VioletSans-Regular.otf");

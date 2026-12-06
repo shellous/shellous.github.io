@@ -85,32 +85,24 @@ Called when the wheel or touchpad scrolls over the node, before anything inside 
 ## Scrolling
 
 ```rust
-pub fn scroll_y(self, offset: Signal<f32>) -> Self
-pub fn scroll_x(self, offset: Signal<f32>) -> Self
-pub fn scroll_into_view<M>(self, when: impl IntoBind<bool, M>) -> Self
+pub fn scroll_y(content: impl View) -> Scroll
+pub fn scroll_x(content: impl View) -> Scroll
+pub fn scroll_xy(content: impl View) -> Scroll
+pub fn scroll_into_view<M>(self, when: impl IntoBind<bool, M>) -> Self  // on Element
 ```
 
-`scroll_y(offset)` scrolls the children vertically, `offset` logical pixels from the top. The wheel and touchpad move it, and you can set the signal yourself to scroll (it is kept within range when drawn). Changes move to the new value with a spring, and touchpad flings continue with kinetic scrolling. The children are clipped to the box.
+`scroll_y(content)` wraps `content` in a `Scroll`: a box that shows part of it, scrolled vertically by the wheel and touchpad. Changes glide to the new position, and touchpad flings continue with kinetic scrolling. `scroll_x` scrolls sideways (and also takes the vertical wheel), `scroll_xy` both ways. The content is clipped to the box and keeps its natural size on the scrolling axis; on the other axis it is stretched to the box.
 
-**Give a scrolling box a height** (`fill()`, `pct`, pixels). On the axis it scrolls, its content takes no room, so a long list never makes the box or its parent grow. Nested scrolling boxes hand the wheel outward once they reach an end. A box that scrolls only sideways also takes the vertical wheel.
+A `Scroll` has a box's size, `padding`, `grow`, `align_self`, paint (`background`, `radius`, `border`, `opacity`), translation and `enter`/`exit` looks. Layout and input handlers go on the content.
 
-```rust
-use shellous::{column, fill, rect, signal, text};
+**Give a scroll box a height** (`fill()`, `pct`, pixels). On the axis it scrolls, its content takes no room, so a long list never makes the box or its parent grow. Nested scroll boxes hand the wheel outward once they reach an end. Scrolling only moves the content's quads: no layout and no reactive work, and content scrolled out of view costs nothing to draw.
 
-let offset = signal(0.0);
-let list = column()
-    .height(fill())
-    .scroll_y(offset)
-    .children((0..100).map(|i| text(format!("item {i}"))));
-
-// Keyboard selection that keeps the selected row on screen.
-let (offset, selected) = (signal(0.0), signal(0usize));
-let list = column().height(fill()).scroll_y(offset).children(
-    (0..100).map(|i| rect().height(40).scroll_into_view(move || selected.get() == i)),
-);
+```rust include="snippets/scrolling.rs"
 ```
 
-`scroll_into_view(when)` moves the nearest scrolling ancestor whenever `when` turns true. It moves as little as needed and keeps the ancestor's padding as a margin.
+`scroll_into_view(when)` moves the nearest scroll box whenever `when` turns true. It moves as little as needed and keeps the box's padding as a margin.
+
+To scroll from code, create a `ScrollHandle` (owned like a signal, `Copy`) and give it to one scroll box with `.handle(h)`. `h.to_y(y)` and `h.to_x(x)` glide to an offset in logical pixels from the start, `h.by(dx, dy)` moves relative to where it is heading. Offsets are kept within range.
 
 ## Visibility
 

@@ -17,10 +17,8 @@ pnpm dev             # http://localhost:4321, live reload
 ## Build
 
 ```sh
-pnpm build                                # -> dist/
+pnpm build                                # -> dist/ (no network needed)
 pnpm check:snippets                       # compile the code snippets
-SHELLOUS_SRC=../shellous pnpm build       # document a local, unreleased shellous
-SHELLOUS_VERSION=0.1.0 pnpm build         # document a specific release
 pnpm preview                              # serve dist/ at http://localhost:4321
 ```
 
@@ -28,22 +26,39 @@ Without entering the shell first: `nix develop --command pnpm build`.
 
 | Script | Does |
 | --- | --- |
-| `pnpm sync` | Resolve the shellous source and write `.cache/shellous.json` (the other scripts run it first) |
-| `pnpm dev` | Astro dev server (resolves shellous only if `.cache/shellous.json` is missing; `pnpm sync` refreshes it) |
+| `pnpm sync` | Refresh `vendor/shellous` from a shellous release (manual; see below) |
+| `pnpm dev` | Astro dev server |
 | `pnpm build` | Build the site into `dist/` |
-| `pnpm check:snippets` | `cargo check` every file in `snippets/examples/` against the same shellous |
+| `pnpm check:snippets` | `cargo check` every file in `snippets/examples/` against the vendored shellous version |
 | `pnpm preview` | Serve `dist/` |
 
 ## Content from shellous
 
-The site documents the **latest shellous release on crates.io**. `scripts/shellous-src.mjs` asks crates.io for it, lets cargo download it, and records where everything is in `.cache/shellous.json`. Set `SHELLOUS_SRC` to a local workspace to preview docs for unreleased changes, or `SHELLOUS_VERSION` to pin a release.
+The site documents the shellous release **vendored in `vendor/shellous/`**, which is committed. The build reads only that copy and never contacts crates.io, so a new shellous release cannot change or break the site on its own.
 
-Filled in from that source at build time, so they never need editing:
+```text
+vendor/shellous/shellous.json   version, features, usage text, modules, crate list
+vendor/shellous/examples/*.rs   the example sources (bar.rs, wallpaper.rs)
+vendor/shellous/src/lib.rs      the facade's lib.rs (landing page example, modules)
+```
+
+**Updating to a new release** is a deliberate step:
+
+```sh
+pnpm sync                                 # latest crates.io release
+SHELLOUS_VERSION=0.2.0 pnpm sync          # or a specific release
+SHELLOUS_SRC=../shellous pnpm sync        # or a local, unreleased workspace (don't commit this one)
+git diff vendor/                          # review what changed
+pnpm check:snippets && pnpm build         # fix any snippet or excerpt anchor that broke
+git commit -am "docs: shellous X.Y.Z"
+```
+
+Filled in from the vendored copy at build time:
 
 | What | Where it comes from |
 | --- | --- |
-| Version numbers (`{{version}}`, `{{req}}` in Markdown) | The resolved release |
-| Full sources and excerpts on the example pages | `examples/bar.rs`, `examples/wallpaper.rs` of the published crate |
+| Version numbers (`{{version}}`, `{{req}}` in Markdown) | The vendored release |
+| Full sources and excerpts on the example pages | `examples/bar.rs`, `examples/wallpaper.rs` of the vendored crate |
 | Cargo features table | `[features]` of shellous's `Cargo.toml` and the comment above each feature |
 | Crate tables (API page, landing page) | Each crate's Cargo `description` |
 | Facade modules (API page) | `pub mod` / `pub use … as …` in shellous's `src/lib.rs` |
@@ -62,9 +77,9 @@ In Markdown, that looks like this (`src/plugins/markdown-shellous.mjs` has the f
 <!-- shellous:features -->
 ````
 
-Excerpts are found by item name or by text anchors, not line numbers. If one disappears from the source, the build fails and names the page.
+Excerpts are found by item name or by text anchors, not line numbers. If one disappears after a `pnpm sync`, the build fails and names the page, locally, before anything is committed.
 
-**Snippets.** Longer code samples in the guides live in `snippets/examples/*.rs`, are included into the pages from there, and are compiled by `pnpm check:snippets` against the documented release, in CI before every deploy. A breaking API change therefore stops the deploy instead of publishing code that no longer compiles. `// docs:start name` … `// docs:end` marks the part of a file a page shows. `snippets/examples/fragments.rs` collects small one-liners from the guides: it is only compiled, not included.
+**Snippets.** Longer code samples in the guides live in `snippets/examples/*.rs`, are included into the pages from there, and are compiled by `pnpm check:snippets` against exactly the vendored version (`shellous = "=X.Y.Z"`), in CI before every deploy. The font they embed is in `snippets/assets/`. `// docs:start name` … `// docs:end` marks the part of a file a page shows. `snippets/examples/fragments.rs` collects small one-liners from the guides: it is only compiled, not included.
 
 **Still manual:** the prose, short inline code in the text, and the small code strings on the landing page (`src/pages/index.astro`, `src/components/BarDemo.svelte`). The Cargo `description` of each crate shows on the landing page and the API page, so keep those in good shape in shellous.
 
@@ -73,8 +88,10 @@ Excerpts are found by item name or by text anchors, not line numbers. If one dis
 ```text
 flake.nix                      dev shell (node, pnpm, cargo, wayland)
 astro.config.mjs               Starlight config, sidebar, code theme
-scripts/shellous-src.mjs       resolves the documented shellous (crates.io or local)
-src/plugins/                   reads that source and fills the Markdown
+vendor/shellous/              the documented shellous content (committed; refreshed by `pnpm sync`)
+scripts/sync-shellous.mjs      `pnpm sync`: refreshes vendor/shellous from crates.io or a local workspace
+scripts/snippet-crate.mjs      writes the crate `pnpm check:snippets` compiles
+src/plugins/                   reads vendor/shellous and fills the Markdown
 snippets/examples/             compile-checked code samples included by the docs
 src/pages/index.astro          landing page
 src/components/                BarDemo.svelte (the one client-side island), Features.svelte (static)
@@ -88,22 +105,17 @@ public/fonts/                  Violet Sans (SIL Open Font License 1.1)
 
 `.github/workflows/deploy.yml` checks the snippets, builds and deploys:
 
-- on every push to `main`, and on manual runs;
-- when shellous sends a `repository_dispatch` of type `shellous-released`;
-- weekly, as a safety net.
+on every push to `main` and on manual runs. Nothing outside this repository triggers or affects a deploy.
 
 One-time setup on GitHub:
 
 1. Create the repository `shellous/shellous.github.io` and push this repository to it.
 2. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
-3. In shellous, commit `.github/workflows/notify-site.yml`. Create a fine-grained personal access token with access to `shellous/shellous.github.io` and **Contents: Read and write**, and store it in the shellous repository as the Actions secret `SITE_DISPATCH_TOKEN`.
 
 ### Releasing shellous
 
 1. `cargo publish` the crates.
-2. Push a tag `vX.Y.Z`.
-
-The notify workflow waits until crates.io has that version, then triggers a deploy. The site then shows the new version, example sources, features and crates. If a snippet no longer compiles, the deploy stops and the Actions log names the file to fix.
+2. In this repository: `pnpm sync`, fix whatever `pnpm check:snippets` / `pnpm build` report, commit and push.
 
 ## Licenses
 

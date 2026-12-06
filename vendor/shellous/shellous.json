@@ -1,0 +1,96 @@
+{
+	"version": "0.2.0",
+	"features": [
+		{
+			"name": "logging",
+			"doc": "Ready-made log output (`shellous::logging::init`). Turn off to install your own subscriber.",
+			"default": true
+		},
+		{
+			"name": "battery",
+			"doc": "Battery service (`BatteryService`): sysfs + kernel uevents.",
+			"default": true
+		},
+		{
+			"name": "hyprland",
+			"doc": "Hyprland extras: the compositor service backend, and actions offered as Hyprland global shortcuts. Without it, actions still work through `shellous msg` on every compositor.",
+			"default": true
+		}
+	],
+	"usage": "usage: shellous msg [-i <app-id>] <action> [<arg>...]\n           Runs an action in the running shells that offer it.\n       shellous list [-i <app-id>]\n           Lists the running shells and their actions.\n\nBind a key to an action in your compositor's config, e.g.\n  Hyprland:   bind = SUPER, W, exec, shellous msg wallpapers\n  Sway:       bindsym $mod+w exec shellous msg wallpapers\n  niri:       Mod+W { spawn \"shellous\" \"msg\" \"wallpapers\"; }",
+	"modules": [
+		"logging",
+		"task",
+		"calloop",
+		"battery",
+		"compositor",
+		"gfx",
+		"ipc",
+		"reactive",
+		"service",
+		"ui",
+		"wayland"
+	],
+	"crates": [
+		{
+			"name": "shellous",
+			"version": "0.2.0",
+			"description": "A framework for building Wayland shells in Rust."
+		},
+		{
+			"name": "shellous-battery",
+			"version": "0.1.0",
+			"description": "Reactive battery and charging state monitoring on Linux using sysfs and kernel uevents."
+		},
+		{
+			"name": "shellous-compositor",
+			"version": "0.1.0",
+			"description": "Reactive compositor state and workspace control through extensible compositor backends."
+		},
+		{
+			"name": "shellous-gfx",
+			"version": "0.1.1",
+			"description": "EGL and OpenGL ES rendering and graphics resource management for Wayland surfaces."
+		},
+		{
+			"name": "shellous-image",
+			"version": "0.1.0",
+			"description": "Image handles, decoding, downscaling, and pixel transfer to the renderer."
+		},
+		{
+			"name": "shellous-ipc",
+			"version": "0.1.0",
+			"description": "Unix socket IPC and a command-line client for invoking named actions in running Shellous applications."
+		},
+		{
+			"name": "shellous-reactive",
+			"version": "0.1.0",
+			"description": "A fine-grained reactive runtime with signals, memos, effects, and automatic dependency tracking."
+		},
+		{
+			"name": "shellous-service",
+			"version": "0.1.0",
+			"description": "A common interface for integrating system services into a calloop event loop."
+		},
+		{
+			"name": "shellous-text",
+			"version": "0.1.0",
+			"description": "Font loading, text shaping, layout, glyph rasterization, and glyph atlas management."
+		},
+		{
+			"name": "shellous-types",
+			"version": "0.1.0",
+			"description": "Shared common types for Shellous."
+		},
+		{
+			"name": "shellous-ui",
+			"version": "0.2.0",
+			"description": "Retained reactive UI for shellous: views, layout, animation and input handling."
+		},
+		{
+			"name": "shellous-wayland",
+			"version": "0.1.0",
+			"description": "Wayland client integration for desktop shells, including surfaces, outputs, seats, and input handling."
+		}
+	]
+}

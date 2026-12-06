@@ -1,16 +1,12 @@
 name: Deploy to GitHub Pages
 
+# The site is built only from this repository (shellous content is vendored in
+# vendor/shellous), so a shellous release never triggers or breaks a deploy.
+# To document a new release: `pnpm sync`, review, commit, push.
 on:
   push:
     branches: [main]
   workflow_dispatch:
-  # Sent by shellous's notify-site workflow once a release is on crates.io.
-  repository_dispatch:
-    types: [shellous-released]
-  # Safety net in case a dispatch is missed: the build always documents the
-  # latest crates.io release, so a rebuild is harmless.
-  schedule:
-    - cron: '17 4 * * 1'
 
 permissions:
   contents: read
@@ -38,14 +34,14 @@ jobs:
             ~/.local/share/pnpm/store
             ~/.cargo/registry
             .cache/shellous/target
-          key: site-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'flake.lock', 'snippets/examples/*.rs') }}
+          key: site-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'flake.lock', 'vendor/shellous/shellous.json', 'snippets/examples/*.rs') }}
           restore-keys: site-${{ runner.os }}-
 
       - name: Install dependencies
         run: nix develop --command pnpm install --frozen-lockfile
 
-      # Builds every snippet in snippets/examples against the latest shellous
-      # release. A breaking API change stops the deploy here, naming the file.
+      # Builds every snippet in snippets/examples against the vendored shellous
+      # version (pinned with `=`), so this only fails when a commit here breaks it.
       - name: Check the code snippets
         run: nix develop --command pnpm check:snippets
 

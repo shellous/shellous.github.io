@@ -75,6 +75,33 @@ h1#_top {
 	font-size: var(--sl-text-xl);
 }
 
+/* Heading anchor links: the icon is as tall as the capitals, sits on the
+   baseline, and keeps a clear gap from the text. Starlight sizes the icon in
+   em of the wrapper, so the wrapper takes the same font sizes as the headings. */
+.sl-markdown-content .sl-heading-wrapper {
+	/* The link glyph fills 19.9 of its 24-unit viewBox, with 2.1 units of empty
+	   space on every side: scale the box so the glyph is one cap height tall,
+	   and count the side padding as part of the gap. */
+	--sh-anchor-cap: 0.7em;
+	--sh-anchor-cap: 1cap;
+	--sh-anchor-pad: calc(var(--sh-anchor-cap) * 2.1 / 19.9);
+	--sl-anchor-icon-size: calc(var(--sh-anchor-cap) * 24 / 19.9);
+	--sl-anchor-icon-gap: calc(0.4em - var(--sh-anchor-pad));
+}
+.sl-markdown-content .sl-heading-wrapper.level-h2 {
+	font-size: var(--sl-text-2xl);
+}
+.sl-markdown-content .sl-heading-wrapper.level-h3 {
+	font-size: var(--sl-text-xl);
+}
+.sl-markdown-content .sl-anchor-icon > svg {
+	/* The SVG carries height="16"; without this it stays 16px tall. */
+	height: var(--sl-anchor-icon-size);
+	/* The glyph's bottom on the baseline. */
+	vertical-align: calc(-1 * var(--sh-anchor-pad));
+	transform: none;
+}
+
 .site-title {
 	color: var(--sl-color-white);
 	font-weight: 700;

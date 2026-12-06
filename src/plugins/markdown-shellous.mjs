@@ -1,5 +1,5 @@
-// Fills the docs from the shellous source at build time (see
-// scripts/shellous-src.mjs and README.md, "Content from shellous").
+// Fills the docs from the shellous content vendored in vendor/shellous (see
+// scripts/sync-shellous.mjs and README.md, "Content from shellous").
 // An mdast plugin for Sätteri, Astro's Markdown processor.
 //
 // Placeholders, in text, inline code, inline HTML, links and code blocks:
@@ -7,14 +7,13 @@
 //   {{req}}      the cargo requirement for it, e.g. 0.1
 //
 // Code blocks with an `include` attribute get their content from a file:
-//   ```rust include="examples/bar.rs"                        whole file (facade crate)
+//   ```rust include="examples/bar.rs"                        whole file (vendor/shellous)
 //   ```rust include="examples/bar.rs" item="fn workspace"    one item, with its doc comments
 //   ```rust include="examples/bar.rs" from="let app" to="});" lines between two text anchors
 //   ```rust include="examples/bar.rs" from="match key {"     from a line to where its block closes
 //   ```rust include="examples/bar.rs" from="fn main()" to="let power" end="statement"
 //                                                            … to the end of the statement on the `to` line
 //   ```rust include="snippets/launcher.rs" region="font"     a // docs:start font … // docs:end region
-//   ```rust include="src/client.rs" crate="shellous-ipc"     a file of another crate
 // `snippets/<name>.rs` is short for snippets/examples/<name>.rs in this repository.
 //
 // Generated content, one HTML comment on its own line:
@@ -27,7 +26,7 @@ import { fileURLToPath } from 'node:url';
 import { between, item, readSource, region, requirement, shellous } from './shellous-source.mjs';
 
 const ATTR = /(\w+)="([^"]*)"/g;
-const OWN = new Set(['include', 'item', 'region', 'from', 'to', 'end', 'crate']);
+const OWN = new Set(['include', 'item', 'region', 'from', 'to', 'end']);
 
 function placeholders(s) {
 	if (!s || !s.includes('{{')) return s;
@@ -54,14 +53,11 @@ const generators = {
 		return { raw: ['| Crate | What it is | Links |', '| --- | --- | --- |', ...rows].join('\n') };
 	},
 	modules() {
-		// `pub mod x;` and `pub use some_crate as x;` in the facade's lib.rs.
-		const src = readSource('src/lib.rs');
-		const names = [...src.matchAll(/^pub (?:mod (\w+);|use (\w+)(?: as (\w+))?;)/gm)].map((m) => m[1] ?? m[3] ?? m[2]);
-		return { raw: names.map((n) => `\`shellous::${n}\``).join(', ') };
+		return { raw: shellous().modules.map((n) => `\`shellous::${n}\``).join(', ') };
 	},
 	usage() {
 		const { usage } = shellous();
-		if (!usage) throw new Error('the usage text was not found in shellous-ipc/src/client.rs');
+		if (!usage) throw new Error('vendor/shellous/shellous.json has no usage text');
 		return { type: 'code', lang: 'text', meta: null, value: usage };
 	},
 };
@@ -76,7 +72,7 @@ export const shellousMarkdown = {
 		if (attrs.include) {
 			const path = attrs.include.replace(/^snippets\/(?!examples\/)/, 'snippets/examples/');
 			try {
-				const text = readSource(path, attrs.crate);
+				const text = readSource(path);
 				if (attrs.item) value = item(text, attrs.item);
 				else if (attrs.from) value = between(text, attrs.from, attrs.to, attrs.end);
 				else value = region(text, attrs.region);
