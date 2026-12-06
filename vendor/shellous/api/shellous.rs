@@ -40,8 +40,11 @@ pub use shellous_wayland::{
     ToplevelConfigBuilder, WaylandEvent,
 };
 pub type BoxError = Box<dyn Error>;
+pub fn image_file<M>(path: impl IntoProp<Option<PathBuf>, M>) -> Element;
 pub fn resource<S, T>(source: impl Fn() -> S + 'static, work: impl Fn(S) -> T + Send + Sync + 'static) -> ReadSignal<Option<T>> where S: PartialEq + Clone + Send + 'static, T: Send + 'static;
+pub fn resource_with<S, T>(priority: impl Fn() -> Priority + 'static, source: impl Fn() -> S + 'static, work: impl Fn(S) -> T + Send + Sync + 'static) -> ReadSignal<Option<T>> where S: PartialEq + Clone + Send + 'static, T: Send + 'static;
 pub fn spawn_blocking<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static, done: impl FnOnce(T) + 'static) -> Task;
+pub fn spawn_io<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static, done: impl FnOnce(T) + 'static) -> Task;
 
 // @section shellous::App
 pub struct App<D: 'static = ()> { .. }
@@ -100,13 +103,23 @@ pub enum Error {
     SurfaceNotFound(SurfaceId),
 }
 
+// @section shellous::Priority
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Priority {
+    Low = 0,
+    Normal = 1,
+    High = 2,
+}
+
 // @section shellous::Task
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct Task { .. }
 impl Task {
     pub fn cancel(&self);
     pub fn is_pending(&self) -> bool;
+    pub fn set_priority(&self, priority: Priority);
 }
+impl Debug for Task {}
 
 // @section shellous::logging
 pub const ENV_VAR: &str;
@@ -115,6 +128,7 @@ pub fn init_with_default(default: LevelFilter);
 
 // @section shellous::task
 pub fn install<D: 'static>(handle: &LoopHandle<'static, D>) -> Result<(), Error>;
+pub fn tune_allocator(on: bool);
 
 // @section shellous::prelude
 pub use crate::{
@@ -122,11 +136,12 @@ pub use crate::{
     Easing, Element, Fit, Font, Image, Insets, IntoBind,
     Justify, KeyEvent, KeyState, KeyboardInteractivity, Keysym,
     Layer, LayerAnchor, LayerConfig, Length, Look, Margin, Memo,
-    Modifiers, OutputInfo, ReadSignal, Rgba, Scroll,
+    Modifiers, OutputInfo, Priority, ReadSignal, Rgba, Scroll,
     ScrollEvent, ScrollHandle, Signal, Size, Spring, Task,
     ToplevelConfig, Transition, View, Visible, animated, batch,
     column, each, effect, either, fill, fillet, fit, image,
-    keyed, look, memo, motion, on_cleanup, pct, rect, resource,
-    row, scroll_x, scroll_xy, scroll_y, set_default_font, show,
-    signal, spacer, spawn_blocking, text, untrack, zstack,
+    image_file, keyed, look, memo, motion, on_cleanup, pct,
+    rect, resource, resource_with, row, scroll_x, scroll_xy,
+    scroll_y, set_default_font, show, signal, spacer,
+    spawn_blocking, spawn_io, text, untrack, zstack,
 };

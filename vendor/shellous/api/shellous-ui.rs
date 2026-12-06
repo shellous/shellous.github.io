@@ -261,6 +261,7 @@ pub struct UiStats {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Visible {
     pub near: bool,
+    pub on_screen: bool,
     pub size: Size,
 }
 

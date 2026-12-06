@@ -21,8 +21,8 @@ A loaded font's bytes stay in memory while the `Font` is alive, so in a small sh
 - **EXIF orientation** is applied.
 - **Limits:** 16384 px per side and 256 MiB per decode.
 - **GPU upload.** An `Image` is a handle into a registry. The renderer uploads the pixels the first time the image is drawn, then frees the CPU copy. When the last handle is dropped, the texture is freed on the next draw.
-- **Off the loop.** The crate starts no threads. Decoding is CPU-bound, so shells run it on the [worker pool](/reactivity/tasks/) with `resource` or `spawn_blocking`. `Image` is `Send`.
+- **Off the loop.** The crate starts no threads. [`image_file`](/ui/images/#showing-a-file) reads files on the I/O pool and decodes them on the CPU pool of [`shellous::task`](/reactivity/tasks/); `resource`, `spawn_io` and `spawn_blocking` do the same for other uses. `Image` is `Send`.
 
-Together, a shown wallpaper is held as a texture at its monitor's resolution, with no CPU copy kept by shellous: a 4K file on a 1080p screen takes 8 MB of texture memory instead of 33 MB. A thumbnail grid built with `on_visible` decodes only what is near the screen.
+Together, a shown wallpaper is held as a texture at its monitor's resolution, with no CPU copy kept by shellous: a 4K file on a 1080p screen takes 8 MB of texture memory instead of 33 MB. A thumbnail grid of `image_file` views decodes only what is near the screen, on-screen thumbnails first.
 
 Without the `decode` feature of `shellous-image` (the facade always enables it), images come from raw pixels only (`Image::from_rgba`).

@@ -110,10 +110,15 @@ To scroll from code, create a `ScrollHandle` (owned like a signal, `Copy`) and g
 pub fn on_visible(self, f: impl Fn(Visible) + 'static) -> Self
 ```
 
-Called with where the node is relative to what can be seen, after the frame that changed it, and once after the first frame. `Visible { near, size }`:
+Called with where the node is relative to what can be seen, after the frame that changed any of its fields, and once after the first frame. `Visible { near, on_screen, size }`:
 
 - `near` is true when the node is on screen or within half the visible area of it. It turns false only past twice that distance, so scrolling back and forth near the edge does not flip it.
+- `on_screen` is true when the node is at least partly inside the visible area and the surface. It implies `near`. Use it to load what can be seen before what is only close.
 - `size` is the node's size in **buffer pixels** (layout size times surface scale): the size to decode an image at to show it sharply.
+
+The visible area is the clipping or scrolling box around the node, intersected with every clipping box above it and with the surface. Inside a scroll box that is itself scrolled out of view, nothing is on screen.
+
+Each call adds a handler; all of them run, in the order they were added. Watching a view that already watches itself, such as an [`image_file`](/ui/images/#showing-a-file), leaves what it does alone.
 
 This makes it possible to load content only while it is near the visible area, at the size it is shown:
 
@@ -121,9 +126,13 @@ This makes it possible to load content only while it is near the visible area, a
 use shellous::{Size, image, signal};
 
 let wanted = signal(None::<Size>);
-let thumb = image(None).size(224, 126).on_visible(move |v| wanted.set(v.near.then_some(v.size)));
+// `set_if_changed`: a call for a field this ignores (`on_screen`) leaves
+// `wanted`, and whatever follows it, alone.
+let thumb = image(None).size(224, 126).on_visible(move |v| {
+    wanted.set_if_changed(v.near.then_some(v.size));
+});
 // A worker decodes the file at `wanted` while it is `Some`, and the
 // image is dropped (freeing it) when it turns `None`.
 ```
 
-See [Images](/ui/images/) and the [wallpaper example](/examples/wallpaper/) for the full pattern.
+For image files, [`image_file`](/ui/images/#showing-a-file) does exactly this, with on-screen views first.

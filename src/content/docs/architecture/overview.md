@@ -54,7 +54,7 @@ The path of a change, using the bar's clock, `text(clock)`, when the minute time
 
 ## Threads
 
-There is one main thread. It runs the loop, the reactive graph, layout and all GL work; the GPU context is `!Send`. The only other threads shellous starts are those of the [worker pool](/reactivity/tasks/#worker-pool), which exit after 5 idle seconds. Services use file descriptors and timers in the main loop rather than threads. The GL driver may start threads of its own.
+There is one main thread. It runs the loop, the reactive graph, layout and all GL work; the GPU context is `!Send`. The only other threads shellous starts are those of the two [worker pools](/reactivity/tasks/#worker-pools) (CPU and I/O), which exit after 5 idle seconds. Services use file descriptors and timers in the main loop rather than threads. The GL driver may start threads of its own.
 
 ## Wakeups
 

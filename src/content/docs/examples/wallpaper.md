@@ -3,7 +3,7 @@ title: "Example: wallpapers"
 description: A walk through examples/wallpaper.rs, with a wallpaper on every monitor and a keyboard-driven thumbnail picker.
 ---
 
-`examples/wallpaper.rs` shows a wallpaper from `~/wallpapers` on every monitor, plus a picker with a scrolling thumbnail grid to change it. It demonstrates `surface_when`, actions, keyboard navigation, `resource` and `on_visible`, and decodes every image at the size it is shown.
+`examples/wallpaper.rs` shows a wallpaper from `~/wallpapers` on every monitor, plus a picker with a scrolling thumbnail grid to change it. It demonstrates `surface_when`, actions, keyboard navigation and `image_file`, which decodes every image in the background at the size it is shown.
 
 ```sh
 cargo run --example wallpaper
@@ -32,8 +32,7 @@ In the picker, arrows or `h/j/k/l` move the selection, `Home`/`End` (`g`/`G`) ju
 ```rust include="examples/wallpaper.rs" item="fn wallpaper"
 ```
 
-- `on_visible` reports the surface's size **in buffer pixels**, with scale and rotation included.
-- [`resource`](/reactivity/tasks/#resource) decodes on a worker whenever the path or the size changes. The previous wallpaper stays up until the next is ready.
+- [`image_file`](/ui/images/#showing-a-file) follows `current`. It reads and decodes the file in the background at the surface's size **in buffer pixels**, scale and rotation included, and again whenever the path or the size changes. The previous wallpaper stays up until the next is ready.
 - A 4K file on a 1080p monitor is decoded directly to 1080p: 8 MB of RGBA instead of 33 MB, and the CPU copy is freed once it is uploaded.
 - The black background makes the root opaque, so the compositor can skip what is behind it.
 
@@ -56,7 +55,7 @@ The view closes its own surface by writing `open.set(false)`. The change applies
 ```rust include="examples/wallpaper.rs" item="fn cell"
 ```
 
-Each cell decodes its thumbnail only while it is on screen or near it (`v.near`), at its buffer size. Scrolled far away, `wanted` turns `None`: the resource yields `None` and the image is dropped, freeing its texture. `scroll_into_view(is_selected)` keeps the keyboard selection visible.
+Each thumbnail is an `image_file`, so it decodes only while it is on screen or near it, at its buffer size, with the cells on screen ahead of the ones only near. Scrolled far away, the image is dropped, freeing its texture. `scroll_into_view(is_selected)` keeps the keyboard selection visible.
 
 The outline is a tweened border (`.border(outline.tween(120), outline_color.tween(120))`), and the wallpaper in use gets a green dot.
 

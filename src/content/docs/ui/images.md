@@ -35,9 +35,37 @@ pub fn image<M>(src: impl IntoBind<Option<Image>, M>) -> Element
 
 Images take the box's `radius`, so rounded thumbnails need no mask.
 
+`Image::open` and the other constructors decode on the calling thread. Called in a view, they block every surface until they finish.
+
+## Showing a file
+
+```rust
+pub fn image_file<M>(path: impl IntoProp<Option<PathBuf>, M>) -> Element
+```
+
+An image view that loads its file in the background. It returns an ordinary image element, styled like `image`: size, `fit`, radius, border.
+
+```rust
+use std::path::PathBuf;
+use shellous::{image_file, signal};
+
+let wallpaper = signal(Some(PathBuf::from("wall.jpg")));
+let view = image_file(wallpaper).size(320, 180).radius(12);
+let thumb = image_file(Some(PathBuf::from("a.png"))).size(224, 126);
+```
+
+- **At the size it is shown.** It decodes to cover its box in buffer pixels, so it stays sharp at any scale with any `fit`. Without a size, the view takes the image's own size, decoded in full.
+- **Only while on screen or near it.** Scrolled far away, the image is freed, and it loads again when it comes back. Views on screen load before views that are only near, even when they come on screen while waiting.
+- **Off the loop.** The file is read on the [I/O pool](/reactivity/tasks/#worker-pools) and decoded on the CPU pool, so a slow disk never holds up decoding. Its tasks are cancelled with the view.
+- **No flashing.** When `path` changes, the current image stays up until the next one is ready. `None`, or a file that cannot be read or decoded (logged as a warning), shows nothing.
+
+`path` is an `Option<PathBuf>`, a signal or memo of one, or a closure. A long grid of `image_file` thumbnails therefore decodes only what is around the visible rows. The [wallpaper example](/examples/wallpaper/) is built this way.
+
+Each view decodes its own copy: two views of the same file decode it twice.
+
 ## Decoding off the loop
 
-Decoding is CPU-bound, so do it on a worker with [`resource`](/reactivity/tasks/#resource). The result arrives as a signal, and the previous image stays up until the new one is ready:
+For the decoded `Image` itself, to show it in several places or to read its size, decode it on a worker with [`resource`](/reactivity/tasks/#resource). The result arrives as a signal, and the previous image stays up until the new one is ready:
 
 ```rust
 use shellous::{Fit, Image, Size, image, signal, task::resource};
@@ -48,4 +76,4 @@ let picture = resource(move || path.get(), |path| Image::open_scaled(path, Size:
 let view = image(move || picture.get().flatten()).size(320, 180);
 ```
 
-Combined with [`on_visible`](/ui/input/#visibility), a long grid of thumbnails decodes only what is on screen or near it, at its buffer size, and frees what scrolls far away. The [wallpaper example](/examples/wallpaper/) uses this pattern.
+With [`on_visible`](/ui/input/#visibility) for the size and [`resource_with`](/reactivity/tasks/#resource) for the priority, this is what `image_file` does for you.

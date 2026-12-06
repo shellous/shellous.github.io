@@ -113,6 +113,37 @@ fn wm_title(wm: Compositor) -> impl View {
     })
 }
 
+fn tasks_and_images() {
+    use std::path::PathBuf;
+    use shellous::task::{Priority, resource_with, tune_allocator};
+    tune_allocator(false);
+    spawn_io(
+        || std::fs::read("wall.jpg"),
+        |bytes| {
+            let Ok(bytes) = bytes else { return };
+            spawn_blocking(move || Image::from_bytes_scaled(&bytes, Size::new(1920, 1080), Fit::Cover), |image| {
+                let _ = image;
+            });
+        },
+    );
+    let wallpaper = signal(Some(PathBuf::from("wall.jpg")));
+    let view = image_file(wallpaper).size(320, 180).radius(12);
+    let thumb = image_file(Some(PathBuf::from("a.png"))).size(224, 126);
+    let seen = signal(None::<Visible>);
+    let picture = resource_with(
+        move || if seen.get().is_some_and(|v| v.on_screen) { Priority::Normal } else { Priority::Low },
+        move || seen.get().filter(|v| v.near).map(|v| v.size),
+        |size| size.and_then(|size| Image::open_scaled("a.png", size, Fit::Cover).ok()),
+    );
+    let wanted = signal(None::<Size>);
+    let watched = image(None).size(224, 126).on_visible(move |v| {
+        wanted.set_if_changed(v.near.then_some(v.size));
+    });
+    let task = spawn_blocking(|| (), |()| {});
+    task.set_priority(Priority::High);
+    let _ = (task.is_pending(), Priority::default());
+}
+
 fn battery_cfg() { let _ = BatteryService::default().refresh(Some(Duration::from_secs(30))).sysfs_root("/sys/class/power_supply"); }
 
 fn main() {}
