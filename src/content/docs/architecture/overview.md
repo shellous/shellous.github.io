@@ -48,7 +48,7 @@ Take the bar's clock, `text(clock)`, when the minute timer fires:
 2. **Reactive flush.** When the batch ends, the signal's subscribers run. `text(clock)` has a fixed subscription, so it is one call, which writes the new string into the text node.
 3. **Invalidation.** Text content is a layout prop. The node is re-measured, then its ancestors up to the root, and the display list is rebuilt. A paint-only change (say, a color) would patch only that node's quads.
 4. **Damage.** The tree compares old and new primitives per node, and collects the changed rectangles.
-5. **Draw.** After the iteration's sources, the loop draws each dirty surface that is not waiting for a frame callback. With `EGL_EXT_buffer_age`, only the damaged area needs repainting. All quads are drawn in one instanced draw call.
+5. **Draw.** After the iteration's sources, the loop draws each dirty surface that is not waiting for a frame callback. With `EGL_EXT_buffer_age`, only the area that changed since the back buffer was last shown is repainted, under a scissor ([Rendering](/architecture/rendering/#damage)). All quads are drawn in one instanced draw call.
 6. **Present.** `eglSwapBuffersWithDamage` tells the compositor exactly which pixels changed, so it recomposites only those.
 7. **Sleep.** Nothing animates, so no frame callback is requested. The loop blocks until the next event.
 

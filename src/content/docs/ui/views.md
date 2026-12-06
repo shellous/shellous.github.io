@@ -92,4 +92,4 @@ Changes are sorted by what they touch, cheapest first:
 1. **Transforms** (`opacity`, `translate_x`, `translate_y`) and **paint** (`background`, `radius`, `border_*`, text `color`, image `fit`) patch that node's quads in place.
 2. **Layout** (`width`, `height`, `padding`, `gap`, `grow`, `align`, `justify`, text content and size, structure) re-measures along the path to the root, then rebuilds the display list.
 
-Damage is computed per node, so only the changed pixels are sent to the compositor. Steady-state frames allocate nothing: layout, painting and damage reuse buffers kept on the tree.
+Damage is computed per node, so only the changed pixels are repainted and sent to the compositor. Steady-state frames allocate nothing: layout, painting and damage reuse buffers kept on the tree.

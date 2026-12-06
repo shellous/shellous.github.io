@@ -14,7 +14,7 @@ The surface itself is transparent. Three dark panels hang from the screen's top 
 
 ## `main`: services, surfaces, a timer
 
-```rust include="examples/bar.rs" from="fn main()" to="let power = app.service"
+```rust include="examples/bar.rs" from="fn main()" to="let power = app" end="statement"
 ```
 
 - The font is embedded with `include_bytes!`, so there is no file lookup at startup.

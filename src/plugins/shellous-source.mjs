@@ -134,13 +134,21 @@ function itemEnd(lines, from) {
  * Lines from the first one containing `from` to the next one containing `to`
  * (both included), for excerpts that are not a whole item. Without `to`, up
  * to where the block or statement opened on the `from` line closes.
+ * `end: 'statement'`: past the `to` line, on to the end of its statement
+ * (the next line ending in `;`), for statements rustfmt splits over lines.
  */
-export function between(text, from, to) {
+export function between(text, from, to, end) {
 	const lines = text.split('\n');
 	const a = lines.findIndex((l) => l.includes(from));
 	if (a < 0) throw new Error(`no line containing "${from}"`);
-	const b = to ? lines.findIndex((l, i) => i >= a && l.includes(to)) : itemEnd(lines, a);
+	let b = to ? lines.findIndex((l, i) => i >= a && l.includes(to)) : itemEnd(lines, a);
 	if (b < 0) throw new Error(`no line containing "${to}" after "${from}"`);
+	if (end === 'statement') {
+		while (b < lines.length && !lines[b].trimEnd().endsWith(';')) b++;
+		if (b === lines.length) throw new Error(`the statement on the line containing "${to}" never ends`);
+	} else if (end) {
+		throw new Error(`unknown end="${end}" (expected "statement")`);
+	}
 	return dedent(lines.slice(a, b + 1).join('\n'));
 }
 

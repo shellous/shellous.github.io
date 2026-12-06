@@ -23,7 +23,9 @@ The glyph atlas is a single `R8` texture updated with dirty sub-rectangle upload
 ## Damage
 
 - **Per node.** The UI tree compares primitives node by node and reports the changed rectangles.
-- **Buffer age.** With `EGL_EXT_buffer_age`, shellous knows how old the back buffer's contents are, and repaints only what changed since then.
+- **Buffer age.** With `EGL_EXT_buffer_age`, shellous knows which earlier frame the back buffer still holds. Each surface keeps the damage of its last 4 presented frames, so it repaints only what changed since that frame: this frame's damage plus that of the frames the buffer missed, as one bounding rectangle. The repaint is limited with a scissor (`Gpu::set_scissor`), so the GPU shades only those pixels. A small animation on a large surface costs little GPU time.
+- **Full redraws.** The whole buffer is drawn when its age is unknown (0, or no extension), when it is older than the kept history, after a resize or scale change (the tree reports full damage), and on every frame while an `on_draw` callback is set, since it may paint anywhere.
+- **Sub-pixel animation frames.** When an animation moved nothing by a whole pixel, the frame is presented to keep frame callbacks coming, but nothing is drawn if the back buffer is already current.
 - **Present with damage.** `eglSwapBuffersWithDamageKHR` (or `EXT`) passes the damaged rectangles to the compositor, which recomposites only those. Without the extension, the whole surface is presented.
 - **Opaque and input regions** are sent only when they change.
 

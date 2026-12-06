@@ -11,6 +11,8 @@
 //   ```rust include="examples/bar.rs" item="fn workspace"    one item, with its doc comments
 //   ```rust include="examples/bar.rs" from="let app" to="});" lines between two text anchors
 //   ```rust include="examples/bar.rs" from="match key {"     from a line to where its block closes
+//   ```rust include="examples/bar.rs" from="fn main()" to="let power" end="statement"
+//                                                            … to the end of the statement on the `to` line
 //   ```rust include="snippets/launcher.rs" region="font"     a // docs:start font … // docs:end region
 //   ```rust include="src/client.rs" crate="shellous-ipc"     a file of another crate
 // `snippets/<name>.rs` is short for snippets/examples/<name>.rs in this repository.
@@ -25,7 +27,7 @@ import { fileURLToPath } from 'node:url';
 import { between, item, readSource, region, requirement, shellous } from './shellous-source.mjs';
 
 const ATTR = /(\w+)="([^"]*)"/g;
-const OWN = new Set(['include', 'item', 'region', 'from', 'to', 'crate']);
+const OWN = new Set(['include', 'item', 'region', 'from', 'to', 'end', 'crate']);
 
 function placeholders(s) {
 	if (!s || !s.includes('{{')) return s;
@@ -76,7 +78,7 @@ export const shellousMarkdown = {
 			try {
 				const text = readSource(path, attrs.crate);
 				if (attrs.item) value = item(text, attrs.item);
-				else if (attrs.from) value = between(text, attrs.from, attrs.to);
+				else if (attrs.from) value = between(text, attrs.from, attrs.to, attrs.end);
 				else value = region(text, attrs.region);
 			} catch (e) {
 				throw new Error(`${where(ctx)}: include="${attrs.include}": ${e.message}`);
