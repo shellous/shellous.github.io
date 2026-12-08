@@ -1,5 +1,5 @@
 {
-	"version": "0.3.0",
+	"version": "0.3.1",
 	"features": [
 		{
 			"name": "logging",
@@ -9,6 +9,11 @@
 		{
 			"name": "battery",
 			"doc": "Battery service (`BatteryService`): sysfs + kernel uevents.",
+			"default": true
+		},
+		{
+			"name": "clipboard",
+			"doc": "Clipboard history service (`ClipboardService`): the data-control protocol.",
 			"default": true
 		},
 		{
@@ -23,6 +28,7 @@
 		"task",
 		"calloop",
 		"battery",
+		"clipboard",
 		"compositor",
 		"gfx",
 		"ipc",
@@ -34,13 +40,18 @@
 	"crates": [
 		{
 			"name": "shellous",
-			"version": "0.3.0",
+			"version": "0.3.1",
 			"description": "A framework for building Wayland shells in Rust."
 		},
 		{
 			"name": "shellous-battery",
 			"version": "0.1.0",
 			"description": "Reactive battery and charging state monitoring on Linux using sysfs and kernel uevents."
+		},
+		{
+			"name": "shellous-clipboard",
+			"version": "0.1.0",
+			"description": "Clipboard history as signals on Wayland, through the data-control protocol: what was copied, and copying it again."
 		},
 		{
 			"name": "shellous-compositor",

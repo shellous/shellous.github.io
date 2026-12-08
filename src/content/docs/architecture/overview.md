@@ -6,13 +6,13 @@ description: The crates that make up shellous, what each one owns, and how a cha
 shellous is a Cargo workspace of several crates. The `shellous` facade re-exports what a shell needs, and each crate below it can be used on its own.
 
 ```text
-                          shellous   (facade: App, Shell, tasks, actions)
-                              │
-   ┌──────────┬───────────┬───┴──────┬─────────────┬────────────┬────────┐
-   ui      wayland       gfx     compositor      battery       ipc    service
-   │          │           │          │              │
-   ├ reactive └ types     ├ image    ├ reactive     ├ reactive
-   ├ gfx                  └ types    └ service      └ service
+                                    shellous   (facade: App, Shell, tasks, actions)
+                                          │
+   ┌──────────┬──────────┬─────────┬──────┴──────┬───────────┬────────────┬───────┐
+   ui         wayland    gfx       compositor    battery     clipboard    ipc     service
+   │          │          │         │             │           │
+   ├ reactive └ types    ├ image   ├ reactive    ├ reactive  ├ reactive
+   ├ gfx                 └ types   └ service     └ service   └ service
    ├ text ── types
    └ image ─ types
 ```
@@ -30,6 +30,7 @@ shellous is a Cargo workspace of several crates. The `shellous` facade re-export
 | `shellous-service` | The `Service` trait. |
 | `shellous-compositor` | The compositor service and its Hyprland backend. |
 | `shellous-battery` | The battery service. |
+| `shellous-clipboard` | The clipboard history service, on its own Wayland connection. |
 | `shellous-ipc` | The action socket, its protocol, and the `shellous` command. |
 
 ## UI layers
@@ -63,8 +64,8 @@ The loop wakes only for these sources:
 | Wakeup | Why |
 | --- | --- |
 | Compositor events | Configure, input, output changes, frame callbacks while animating |
-| Service sockets | Hyprland's event stream, kernel uevents |
-| Timers | Added with `insert_source` (a clock on the minute), by services (the battery refresh, once a minute by default), and key repeat while a key is held |
+| Service sockets | Hyprland's event stream, kernel uevents, the clipboard service's Wayland connection and its transfer pipes |
+| Timers | Added with `insert_source` (a clock on the minute), by services (the battery refresh, once a minute by default; the clipboard's transfer timeouts), and key repeat while a key is held |
 | Worker results | A decoded image arriving |
 
 `App::run` uses no timeout, does not poll, and requests no frames for surfaces that are not animating.

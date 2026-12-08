@@ -1,6 +1,7 @@
 // @section shellous
 pub use calloop;
 pub use shellous_battery as battery;
+pub use shellous_clipboard as clipboard;
 pub use shellous_compositor as compositor;
 pub use shellous_gfx as gfx;
 pub use shellous_ipc as ipc;
@@ -10,6 +11,10 @@ pub use shellous_ui as ui;
 pub use shellous_wayland as wayland;
 pub use shellous_battery::{
     Battery, BatteryService, Status as BatteryStatus,
+};
+pub use shellous_clipboard::{
+    Clipboard, ClipboardService, Content as ClipboardContent,
+    Entry as ClipboardEntry, EntryId as ClipboardEntryId,
 };
 pub use shellous_compositor::{
     Compositor, CompositorService, Monitor, Window, Workspace,

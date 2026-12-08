@@ -43,7 +43,7 @@ Pin a revision with `rev = "<commit>"` to keep such builds reproducible.
 
 <!-- shellous:features -->
 
-`battery` adds the [battery service](/services/battery/), and `hyprland` the Hyprland backend of the [compositor service](/services/compositor/) and [Hyprland global shortcuts](/ipc/cli/) for actions.
+`battery` adds the [battery service](/services/battery/), `clipboard` the [clipboard service](/services/clipboard/), and `hyprland` the Hyprland backend of the [compositor service](/services/compositor/) and [Hyprland global shortcuts](/ipc/cli/) for actions.
 
 A minimal build without the extras:
 

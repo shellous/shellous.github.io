@@ -53,7 +53,7 @@ The right panel has `.width(fit().animate(motion::NORMAL)).justify(Justify::End)
 
 ## Battery indicator
 
-The gauge's color is a memo over status and percent, so it changes only when the status changes or the charge crosses 15 %, not on every percent. The fill width is `pct(percent)`. The whole widget is inside `show(battery.present(), ...)`, so desktops show nothing. See [Battery](/services/battery/#example-a-gauge).
+The gauge's color is a memo over status and percent: green while charging or full, blue when held from charging (a charge limit), red at 15 % or below. It changes only when the status changes or the charge crosses 15 %, not on every percent. The fill width is `pct(percent)`. The whole widget is inside `show(battery.present(), ...)`, so desktops show nothing. See [Battery](/services/battery/#example-a-gauge).
 
 ## Full source
 

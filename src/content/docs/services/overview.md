@@ -3,7 +3,7 @@ title: Services
 description: Services expose system state as signals, driven by event sources in the shell's event loop.
 ---
 
-A **service** watches a part of the system (the compositor, the battery, audio, the network) and exposes it to the shell as signals. shellous includes two: the [compositor service](/services/compositor/) and the [battery service](/services/battery/). Other services implement the `Service` trait.
+A **service** watches a part of the system (the compositor, the battery, the clipboard, audio, the network) and exposes it to the shell as signals. shellous includes three: the [compositor service](/services/compositor/), the [battery service](/services/battery/) and the [clipboard service](/services/clipboard/). Other services implement the `Service` trait.
 
 ## Using a service
 

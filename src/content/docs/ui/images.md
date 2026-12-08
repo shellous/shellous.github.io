@@ -77,3 +77,5 @@ let view = image(move || picture.get().flatten()).size(320, 180);
 ```
 
 With [`on_visible`](/ui/input/#visibility) for the size and [`resource_with`](/reactivity/tasks/#resource) for the priority, this is what `image_file` does for you.
+
+For bytes already in memory, such as an image from the [clipboard](/services/clipboard/), decode with `Image::from_bytes_scaled` the same way. The [clipboard example](/examples/clipboard/#thumbnails) does so for its thumbnails.

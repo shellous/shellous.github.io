@@ -50,12 +50,12 @@ fn main() -> Result<(), shellous::Error> {
 | Animation | Springs and tweens on numbers, colors, radii and pixel lengths; enter and exit transitions |
 | Input | Click, hover, keyboard (xkb), wheel and kinetic touchpad scrolling, visibility callbacks |
 | Background work | `spawn_blocking`, `spawn_io` and `resource` on CPU and I/O worker pools, with priorities, cancelled with their scope |
-| Services | Compositor (Hyprland backend built in) and battery (sysfs + uevents) as signals |
+| Services | Compositor (Hyprland backend built in), battery (sysfs + uevents) and clipboard history (data-control) as signals |
 | IPC | A Unix socket per shell and the `shellous msg` / `shellous list` commands |
 
 ## Crates
 
-`shellous` is a facade crate that re-exports the public API of the workspace crates. Each of them can also be used on its own: `shellous-reactive`, `shellous-ui`, `shellous-wayland`, `shellous-gfx`, `shellous-text`, `shellous-image`, `shellous-service`, `shellous-compositor`, `shellous-battery` and `shellous-ipc`. See [Architecture](/architecture/overview/) for how they fit together.
+`shellous` is a facade crate that re-exports the public API of the workspace crates. Each of them can also be used on its own: `shellous-reactive`, `shellous-ui`, `shellous-wayland`, `shellous-gfx`, `shellous-text`, `shellous-image`, `shellous-service`, `shellous-compositor`, `shellous-battery`, `shellous-clipboard` and `shellous-ipc`. See [Architecture](/architecture/overview/) for how they fit together.
 
 :::note[Project status]
 shellous is at version {{version}}, on [crates.io](https://crates.io/crates/shellous) (see [Installation](/start/installation/)). Expect breaking changes between 0.x releases. Popups attached to a parent surface (`xdg_popup`) are not supported yet; use [`surface_when`](/concepts/app/#surface_when) with a layer surface instead.

@@ -55,39 +55,7 @@ BatteryService::default()
 
 ## Example: a gauge
 
-From the [bar example](/examples/bar/): green while charging, red when low, hidden on machines without a battery.
+From the [bar example](/examples/bar/): green while charging or full, blue when held from charging (a charge limit), red when low, hidden on machines without a battery.
 
-```rust
-fn battery(battery: Battery) -> impl View {
-    let (percent, status) = (battery.percent(), battery.status());
-    // Only crossing a threshold or a status change recolors.
-    let color = memo(move || match status.get() {
-        BatteryStatus::Charging | BatteryStatus::Full => GREEN,
-        _ if percent.get() <= 15 => RED,
-        _ => TEXT,
-    });
-    let gauge = move || {
-        let color = animated(move || color.get(), motion::NORMAL);
-        row()
-            .gap(1)
-            .align(Align::Center)
-            .child(
-                row()
-                    .size(22, 12)
-                    .padding(2)
-                    .radius(3)
-                    .border(1.5, color)
-                    .child(rect().width(move || pct(percent.get())).radius(1).background(color)),
-            )
-            // The terminal nub.
-            .child(rect().size(2, 5).radius(1).background(color))
-    };
-    show(battery.present(), move || {
-        row()
-            .gap(6)
-            .align(Align::Center)
-            .child(gauge())
-            .child(text(move || format!("{}%", percent.get())).font_size(12).color(SUBTEXT))
-    })
-}
+```rust include="examples/bar.rs" item="fn battery"
 ```

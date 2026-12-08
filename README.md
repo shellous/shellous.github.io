@@ -38,7 +38,7 @@ The site documents the shellous release **vendored in `vendor/shellous/`**, whic
 
 ```text
 vendor/shellous/shellous.json   version, features, usage text, modules, crate list
-vendor/shellous/examples/*.rs   the example sources (bar.rs, wallpaper.rs)
+vendor/shellous/examples/*.rs   the example sources (bar.rs, wallpaper.rs, clipboard.rs)
 vendor/shellous/src/lib.rs      the facade's lib.rs (landing page example, modules)
 vendor/shellous/api/*.rs        every crate's public API as declarations (the cheatsheet)
 ```
@@ -59,7 +59,7 @@ Filled in from the vendored copy at build time:
 | What | Where it comes from |
 | --- | --- |
 | Version numbers (`{{version}}`, `{{req}}` in Markdown) | The vendored release |
-| Full sources and excerpts on the example pages | `examples/bar.rs`, `examples/wallpaper.rs` of the vendored crate |
+| Full sources and excerpts on the example pages | `examples/bar.rs`, `examples/wallpaper.rs`, `examples/clipboard.rs` of the vendored crate |
 | Cargo features table | `[features]` of shellous's `Cargo.toml` and the comment above each feature |
 | Crate tables (API page, landing page) | Each crate's Cargo `description` |
 | Facade modules (API page) | `pub mod` / `pub use … as …` in shellous's `src/lib.rs` |

@@ -19,6 +19,7 @@ use shellous::{memo, text};
 // Only crossing a threshold or a status change recolors.
 let color = memo(move || match status.get() {
     BatteryStatus::Charging | BatteryStatus::Full => GREEN,
+    BatteryStatus::NotCharging => ACCENT,
     _ if percent.get() <= 15 => RED,
     _ => TEXT,
 });

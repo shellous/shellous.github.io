@@ -23,6 +23,8 @@ description: The protocols shellous binds, how the connection joins the calloop 
 
 Optional protocols that are missing are logged once, with what is lost. Touch input is bound but not yet surfaced to views.
 
+The [clipboard service](/services/clipboard/) opens a Wayland connection of its own and binds `ext_data_control_manager_v1` (v1), or `zwlr_data_control_manager_v1` (v1–2) when the compositor lacks it, with a `wl_seat`. It is independent of this layer.
+
 ## Event loop
 
 `WaylandSource` is a calloop event source. It fires when the socket is readable, when events are already queued in libwayland (for example after EGL read the socket during `eglSwapBuffers`), or when translated events are waiting. Before the loop blocks, the source flushes outgoing requests. `App` inserts it for you. With `shellous-wayland` alone, the pattern is:

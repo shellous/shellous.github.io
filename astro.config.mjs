@@ -77,7 +77,7 @@ export default defineConfig({
 				},
 				{
 					label: 'Services',
-					items: ['services/overview', 'services/compositor', 'services/battery'],
+					items: ['services/overview', 'services/compositor', 'services/battery', 'services/clipboard'],
 				},
 				{
 					label: 'IPC & actions',
@@ -94,7 +94,7 @@ export default defineConfig({
 				},
 				{
 					label: 'Examples',
-					items: ['examples/bar', 'examples/wallpaper', 'examples/recipes'],
+					items: ['examples/bar', 'examples/wallpaper', 'examples/clipboard', 'examples/recipes'],
 				},
 				{
 					label: 'Reference',
