@@ -10,7 +10,7 @@ A **service** watches a part of the system (the compositor, the battery, the cli
 ```rust
 use shellous::{App, BatteryService, CompositorService, text};
 
-let mut app = App::new()?;
+let app = App::new()?;
 let wm = app.service(CompositorService)?;
 let battery = app.service(BatteryService::default())?;
 

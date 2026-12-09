@@ -21,7 +21,7 @@ The surface itself is transparent. Three dark panels hang from the screen's top 
 - `clock` is created in `main`, outside any view, so it is shared by every monitor's bar and lives for the whole program.
 - Both services are **optional**: on a compositor without a backend, the bar still shows the clock and battery.
 
-```rust include="examples/bar.rs" from="let app = app.per_output(" to="})?;"
+```rust include="examples/bar.rs" from="// Wakes once a minute" to=".run()?;"
 ```
 
 The surface is `R` pixels taller than its exclusive zone. The extra strip holds the fillets that round the screen's top corners. Because the [input region follows what the view paints](/concepts/surfaces/#scale-size-and-regions), clicks on the transparent parts of that strip reach the windows below.

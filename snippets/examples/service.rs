@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use shellous::calloop::LoopHandle;
 use shellous::calloop::timer::{TimeoutAction, Timer};
-use shellous::{ReadSignal, Service, Signal, batch, create_root, signal};
+use shellous::{ReadSignal, Service, Signal, batch, detached, signal};
 
 /// What to watch.
 pub struct FileWatch {
@@ -30,8 +30,9 @@ impl Service for FileWatch {
     const NAME: &'static str = "file-watch";
 
     fn start<D: 'static>(self, handle: &LoopHandle<'static, D>) -> Result<File, Self::Error> {
-        // State lives as long as the process: a root with no owner to dispose it.
-        let (exists, _) = create_root(|| signal(self.path.exists()));
+        // State lives as long as the process: owned by no scope, even when
+        // the service is started from inside a view.
+        let exists = detached(|| signal(self.path.exists()));
         let file = File { exists };
 
         let (path, every) = (self.path, self.every);
@@ -49,7 +50,7 @@ impl Service for FileWatch {
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     use shellous::{App, Rgba, rect, show};
-    let mut app = App::new()?;
+    let app = App::new()?;
     // docs:start usage
     let file = app.service(FileWatch { path: "/tmp/flag".into(), every: Duration::from_secs(5) })?;
     let dot = show(file.exists(), || rect().size(8, 8).radius(4).background(Rgba::hex(0xa6e3a1ff)));

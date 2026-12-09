@@ -83,7 +83,16 @@ fn font() -> Result<(), FontError> {
 
 fn reactive() {
     let open = signal(false);
-    open.update(|o| *o = !*o);
+    open.toggle();
+    let ((kept, scoped), root) = create_root(|| (detached(|| signal(1)), signal(2)));
+    root.dispose();
+    assert!(kept.is_alive() && !scoped.is_alive());
+    let files = StoredValue::new(vec!["a.jpg".to_owned()]);
+    let n = files.with(Vec::len);
+    let on_click = move || println!("{:?}", files.get());
+    let status: Option<shellous::battery::Status> = None;
+    let entry: Option<shellous::clipboard::Entry> = None;
+    let ws: Option<shellous::compositor::WorkspaceId> = None;
     open.set_if_changed(true);
     let current = signal(String::new());
     effect(move || {

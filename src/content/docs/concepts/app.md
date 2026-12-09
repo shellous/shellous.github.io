@@ -130,13 +130,13 @@ For CPU-heavy or blocking work (decoding, big files), use [tasks](/reactivity/ta
 ## Services
 
 ```rust
-pub fn service<S: Service>(&mut self, service: S) -> Result<S::Handle, Error>
+pub fn service<S: Service>(&self, service: S) -> Result<S::Handle, Error>
 ```
 
 Starts a [service](/services/overview/) and returns its handle: signals that stay live while the app runs, plus the service's requests. The service reads its current state immediately, so views built afterwards show real values on the first frame. Each service type starts once: later calls return the same handle and ignore the new value's settings.
 
 ```rust
-let mut app = App::new()?;
+let app = App::new()?;
 let wm = app.service(CompositorService)?;
 let battery = app.service(BatteryService::default())?;
 let title = move || wm.active_window().with(|w| w.as_ref().map(|w| w.title.clone()).unwrap_or_default());

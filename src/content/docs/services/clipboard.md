@@ -10,7 +10,7 @@ It needs the `clipboard` feature, which is on by default.
 ```rust
 use shellous::{App, ClipboardService, text};
 
-let mut app = App::new()?;
+let app = App::new()?;
 let clipboard = app.service(ClipboardService::default())?;
 let latest = text(move || {
     clipboard.history().with(|h| h.first().and_then(|e| e.text()).unwrap_or("").to_owned())
@@ -23,9 +23,9 @@ let latest = text(move || {
 
 ```rust
 impl Clipboard {
-    pub fn history(&self) -> ReadSignal<Vec<ClipboardEntry>>;
-    pub fn copy(&self, id: ClipboardEntryId);
-    pub fn remove(&self, id: ClipboardEntryId);
+    pub fn history(&self) -> ReadSignal<Vec<Entry>>;
+    pub fn copy(&self, id: EntryId);
+    pub fn remove(&self, id: EntryId);
     pub fn clear(&self);
 }
 ```
@@ -41,20 +41,24 @@ impl Clipboard {
 
 ## Entries
 
+The entry types are in the `clipboard` module:
+
 ```rust
-impl ClipboardEntry {
-    pub fn id(&self) -> ClipboardEntryId;
-    pub fn content(&self) -> &ClipboardContent;
+use shellous::clipboard::{Content, Entry, EntryId};
+
+impl Entry {
+    pub fn id(&self) -> EntryId;
+    pub fn content(&self) -> &Content;
     pub fn text(&self) -> Option<&str>;
 }
 
-pub enum ClipboardContent {
+pub enum Content {
     Text(Arc<str>),
     Image { mime: Arc<str>, bytes: Arc<[u8]> },
 }
 ```
 
-An entry's id and content never change; only its place in the list does. That makes the id a good key for [`each`](/ui/dynamic/#each): rows keep their nodes while entries move. The content is shared (`Arc`), so cloning an entry or the whole list is cheap. `ClipboardContent` also has `text()`, `image()`, `mime()` and `len()` (in bytes).
+An entry's id and content never change; only its place in the list does. That makes the id a good key for [`each`](/ui/dynamic/#each): rows keep their nodes while entries move. The content is shared (`Arc`), so cloning an entry or the whole list is cheap. `Content` also has `text()`, `image()`, `mime()` and `len()` (in bytes).
 
 Image bytes are kept as copied (PNG, JPEG or WebP), not decoded. Decode them for display with `Image::from_bytes_scaled` in a [`resource`](/reactivity/tasks/#resource), at the size shown, as the [example](/examples/clipboard/#thumbnails) does.
 

@@ -23,7 +23,7 @@ fn main() -> Result<(), shellous::Error> {
                 })
             },
         )
-        .action("popup", "Open or close the popup", move |_| open.update(|o| *o = !*o))
+        .action("popup", "Open or close the popup", move |_| open.toggle())
         .run()?;
     // docs:end
     Ok(())

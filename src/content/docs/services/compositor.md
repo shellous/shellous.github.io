@@ -10,7 +10,7 @@ Hyprland is built in, behind the `hyprland` feature (on by default). On other co
 ```rust
 use shellous::{App, CompositorService};
 
-let mut app = App::new()?;
+let app = App::new()?;
 let wm = app.service(CompositorService)?;
 let active = wm.active_workspace();
 ```
@@ -38,7 +38,7 @@ impl Compositor {
 | `active_workspace_on(output)` | The active workspace on a named output, for [`per_output`](/concepts/app/#per_output) bars. |
 | `focus_workspace(id)` | Switches to `id`, creating it if needed. Failures are logged; the state changes when the compositor confirms. |
 
-The data types:
+The data types are in the `compositor` module (`use shellous::compositor::{Workspace, WorkspaceId};`):
 
 ```rust
 pub type WorkspaceId = i64;

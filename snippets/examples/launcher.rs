@@ -57,7 +57,7 @@ fn main() -> Result<(), shellous::Error> {
                     )
             },
         )
-        .action("launcher", "Open or close the launcher", move |_| open.update(|o| *o = !*o))
+        .action("launcher", "Open or close the launcher", move |_| open.toggle())
         .run()?;
     Ok(())
 }

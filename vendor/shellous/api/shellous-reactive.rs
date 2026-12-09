@@ -4,6 +4,7 @@ pub fn effect(f: impl FnMut() + 'static) -> Effect;
 pub fn memo<T: PartialEq + 'static>(f: impl FnMut() -> T + 'static) -> Memo<T>;
 pub fn batch<R>(f: impl FnOnce() -> R) -> R;
 pub fn create_root<R>(f: impl FnOnce() -> R) -> (R, Owner);
+pub fn detached<R>(f: impl FnOnce() -> R) -> R;
 pub fn on_cleanup(f: impl FnOnce() + 'static) -> bool;
 pub fn untrack<R>(f: impl FnOnce() -> R) -> R;
 pub fn signal<T: 'static>(value: T) -> Signal<T>;
@@ -120,6 +121,21 @@ impl<T: 'static> Signal<T> {
     pub fn is_alive(&self) -> bool;
     pub fn dispose(self);
 }
+impl Signal<bool> {
+    pub fn toggle(&self);
+}
 impl<T: 'static> Clone for Signal<T> {}
 impl<T: 'static> Copy for Signal<T> {}
 impl<T: 'static> Debug for Signal<T> {}
+
+// @section shellous_reactive::StoredValue
+pub struct StoredValue<T: 'static>(_);
+impl<T: 'static> StoredValue<T> {
+    pub fn new(value: T) -> Self;
+    pub fn with<R>(&self, f: impl FnOnce(&T) -> R) -> R;
+    pub fn get(&self) -> T where T: Clone;
+    pub fn is_alive(&self) -> bool;
+}
+impl<T: 'static> Clone for StoredValue<T> {}
+impl<T: 'static> Copy for StoredValue<T> {}
+impl<T: 'static> Debug for StoredValue<T> {}

@@ -9,22 +9,14 @@ pub use shellous_reactive as reactive;
 pub use shellous_service as service;
 pub use shellous_ui as ui;
 pub use shellous_wayland as wayland;
-pub use shellous_battery::{
-    Battery, BatteryService, Status as BatteryStatus,
-};
-pub use shellous_clipboard::{
-    Clipboard, ClipboardService, Content as ClipboardContent,
-    Entry as ClipboardEntry, EntryId as ClipboardEntryId,
-};
-pub use shellous_compositor::{
-    Compositor, CompositorService, Monitor, Window, Workspace,
-    WorkspaceId,
-};
+pub use shellous_battery::{Battery, BatteryService};
+pub use shellous_clipboard::{Clipboard, ClipboardService};
+pub use shellous_compositor::{Compositor, CompositorService};
 pub use shellous_image::{Fit, Image, ImageError};
 pub use shellous_reactive::{
     Binding, Effect, Memo, Observer, Owner, ReadSignal, Signal,
-    batch, create_root, effect, memo, on_cleanup, signal,
-    untrack,
+    StoredValue, batch, create_root, detached, effect, memo,
+    on_cleanup, signal, untrack,
 };
 pub use shellous_service::Service;
 pub use shellous_ui::{
@@ -65,7 +57,7 @@ impl<D: 'static> App<D> {
     pub fn app_id(self, app_id: impl Into<String>) -> Self;
     pub fn on_draw(self, f: impl FnMut(&mut Frame<'_>, &mut D) -> Result<(), BoxError> + 'static) -> Self;
     pub fn insert_source<S, F>(&self, source: S, callback: F) -> Result<RegistrationToken, Error> where S: EventSource + 'static, F: FnMut(S::Event, &mut S::Metadata, &mut Shell, &mut D) -> S::Ret + 'static;
-    pub fn service<S: Service>(&mut self, service: S) -> Result<S::Handle, Error>;
+    pub fn service<S: Service>(&self, service: S) -> Result<S::Handle, Error>;
     pub fn shell(&mut self) -> &mut Shell;
     pub fn data(&mut self) -> &mut D;
     pub fn run(self) -> Result<D, Error>;
@@ -142,11 +134,12 @@ pub use crate::{
     Justify, KeyEvent, KeyState, KeyboardInteractivity, Keysym,
     Layer, LayerAnchor, LayerConfig, Length, Look, Margin, Memo,
     Modifiers, OutputInfo, Priority, ReadSignal, Rgba, Scroll,
-    ScrollEvent, ScrollHandle, Signal, Size, Spring, Task,
-    ToplevelConfig, Transition, View, Visible, animated, batch,
-    column, each, effect, either, fill, fillet, fit, image,
-    image_file, keyed, look, memo, motion, on_cleanup, pct,
-    rect, resource, resource_with, row, scroll_x, scroll_xy,
-    scroll_y, set_default_font, show, signal, spacer,
-    spawn_blocking, spawn_io, text, untrack, zstack,
+    ScrollEvent, ScrollHandle, Signal, Size, Spring,
+    StoredValue, Task, ToplevelConfig, Transition, View,
+    Visible, animated, batch, column, each, effect, either,
+    fill, fillet, fit, image, image_file, keyed, look, memo,
+    motion, on_cleanup, pct, rect, resource, resource_with, row,
+    scroll_x, scroll_xy, scroll_y, set_default_font, show,
+    signal, spacer, spawn_blocking, spawn_io, text, untrack,
+    zstack,
 };

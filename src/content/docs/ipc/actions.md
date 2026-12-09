@@ -10,7 +10,7 @@ use shellous::{App, signal};
 
 let launcher = signal(false);
 App::new()?
-    .action("launcher", "Open or close the launcher", move |_| launcher.update(|open| *open = !*open))
+    .action("launcher", "Open or close the launcher", move |_| launcher.toggle())
     .run()?;
 ```
 
@@ -38,7 +38,7 @@ Arguments after the action name are passed to `f` as strings, so one action can 
     match args.first().map(String::as_str) {
         Some("next") => step(current, 1),
         Some("prev") => step(current, -1),
-        _ => picker_open.update(|open| *open = !*open),
+        _ => picker_open.toggle(),
     }
 })
 ```

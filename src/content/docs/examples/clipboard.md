@@ -20,7 +20,7 @@ In the popup, arrows or `j`/`k` move the selection, `Home`/`End` (`g`/`G`) jump 
 
 ## `main`
 
-```rust include="examples/clipboard.rs" from="let mut app = App::new()?;"
+```rust include="examples/clipboard.rs" from="let app = App::new()?;"
 ```
 
 - The service starts with the app and records from then on, whether the popup is open or not. Its handle, `clipboard`, is `Copy`, so the popup and the action both capture it.

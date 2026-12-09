@@ -48,7 +48,7 @@ printf 'run\0wallpapers\0next' | socat - "UNIX-CONNECT:$sock"
 | `Reply::{Ok(String), Unknown, Error(String)}` | With `encode()` and `decode(bytes)` |
 | `socket_dir()`, `socket_path(app_id)` | Where sockets live |
 | `default_app_id()` | The executable's name if valid, else `"shellous"` |
-| `is_valid_name(name)`, `validate_name(name)` | 1–64 of `A-Z a-z 0-9 . _ -`, starting with a letter or digit |
+| `validate_name(name)` | `Err(IpcError::InvalidName)` unless 1–64 of `A-Z a-z 0-9 . _ -`, starting with a letter or digit |
 | `client::request(path, &request)` | Blocking, with 2 s timeouts |
 | `client::running()`, `client::running_in(dir)` | Socket files found, sorted by app id; may include dead sockets |
 | `client::cli(args)` | The `shellous` command line |

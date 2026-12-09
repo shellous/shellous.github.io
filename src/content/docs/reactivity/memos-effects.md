@@ -14,12 +14,13 @@ A memo is a cached derived value. It is computed lazily on first read, then reco
 This equality check is the main use of memos: it stops a change from propagating further. For example, a memo of `workspaces.len()` keeps a counter widget still when only window titles change.
 
 ```rust
+use shellous::battery::Status;
 use shellous::{memo, text};
 
 // Only crossing a threshold or a status change recolors.
 let color = memo(move || match status.get() {
-    BatteryStatus::Charging | BatteryStatus::Full => GREEN,
-    BatteryStatus::NotCharging => ACCENT,
+    Status::Charging | Status::Full => GREEN,
+    Status::NotCharging => ACCENT,
     _ if percent.get() <= 15 => RED,
     _ => TEXT,
 });

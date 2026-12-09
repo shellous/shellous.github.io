@@ -1,7 +1,6 @@
 // @section shellous_ipc
 pub const MAX_REQUEST: usize;
 pub const MAX_REPLY: usize;
-pub fn is_valid_name(name: &str) -> bool;
 pub fn validate_name(name: &str) -> Result<(), IpcError>;
 pub fn socket_dir() -> Result<PathBuf, IpcError>;
 pub fn socket_path(app_id: &str) -> Result<PathBuf, IpcError>;

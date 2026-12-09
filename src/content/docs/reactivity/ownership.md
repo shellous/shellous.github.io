@@ -35,7 +35,22 @@ s.set(2);          // nothing happens
 | `dispose()` | Dispose everything this owner owns, running cleanups. |
 | `is_alive()` | Whether it still exists. |
 
-Services use `create_root` with the owner thrown away for state that lives as long as the process.
+## `detached`
+
+```rust
+pub fn detached<R>(f: impl FnOnce() -> R) -> R
+```
+
+Runs `f` with **no** owner: what it creates is not disposed with the current scope, and lives until disposed by hand, normally as long as the process. Services use it for their state, so a handle stays valid however deep in a view the service was started. `create_root` is not a substitute: called inside a view, its root nests in the view's owner and is disposed with it.
+
+```rust
+use shellous::{create_root, detached, signal};
+
+let ((kept, scoped), owner) = create_root(|| (detached(|| signal(1)), signal(2)));
+owner.dispose();
+assert!(kept.is_alive());    // not owned by `owner`
+assert!(!scoped.is_alive());
+```
 
 ## `on_cleanup`
 

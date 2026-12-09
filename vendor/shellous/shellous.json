@@ -1,5 +1,5 @@
 {
-	"version": "0.3.1",
+	"version": "0.4.0",
 	"features": [
 		{
 			"name": "logging",
@@ -22,7 +22,7 @@
 			"default": true
 		}
 	],
-	"usage": "usage: shellous msg [-i <app-id>] <action> [<arg>...]\n           Runs an action in the running shells that offer it.\n       shellous list [-i <app-id>]\n           Lists the running shells and their actions.\n\nBind a key to an action in your compositor's config, e.g.\n  Hyprland:   bind = SUPER, W, exec, shellous msg wallpapers\n  Sway:       bindsym $mod+w exec shellous msg wallpapers\n  niri:       Mod+W { spawn \"shellous\" \"msg\" \"wallpapers\"; }",
+	"usage": "usage: shellous msg [-i <app-id>] <action> [<arg>...]\n           Runs an action in the running shells that offer it.\n       shellous list [-i <app-id>]\n           Lists the running shells and their actions.\n\nBind a key to an action in your compositor's config, e.g.\n  Hyprland:   hl.bind(\"SUPER + W\", hl.dsp.exec_cmd(\"shellous msg wallpapers\"))\n  Sway:       bindsym $mod+w exec shellous msg wallpapers\n  niri:       Mod+W { spawn \"shellous\" \"msg\" \"wallpapers\"; }",
 	"modules": [
 		"logging",
 		"task",
@@ -40,7 +40,7 @@
 	"crates": [
 		{
 			"name": "shellous",
-			"version": "0.3.1",
+			"version": "0.4.0",
 			"description": "A framework for building Wayland shells in Rust."
 		},
 		{
@@ -70,12 +70,12 @@
 		},
 		{
 			"name": "shellous-ipc",
-			"version": "0.1.0",
-			"description": "Unix socket IPC and a command-line client for invoking named actions in running Shellous applications."
+			"version": "0.2.0",
+			"description": "Unix socket IPC for named actions in running shellous shells, and the shellous command-line client."
 		},
 		{
 			"name": "shellous-reactive",
-			"version": "0.1.0",
+			"version": "0.1.1",
 			"description": "A fine-grained reactive runtime with signals, memos, effects, and automatic dependency tracking."
 		},
 		{

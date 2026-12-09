@@ -38,10 +38,11 @@ Writing the same signal inside its own `with` closure panics, because the value 
 | `set(value)` | Replace and notify subscribers, **even if the value is equal**. |
 | `set_if_changed(value) -> bool` | Notify only if the new value differs (`T: PartialEq`). Returns whether it changed. |
 | `update(\|v\| ..)` | Mutate in place, then notify: `count.update(\|n\| *n += 1)`. |
+| `toggle()` | Flip a `Signal<bool>` and notify. |
 
 ```rust
 let open = signal(false);
-open.update(|o| *o = !*o);    // toggle
+open.toggle();                // open
 open.set_if_changed(true);    // no-op if already open
 ```
 
@@ -50,6 +51,20 @@ Writes from event sources, actions, task callbacks and input handlers are **batc
 ## Read-only handles
 
 `signal.read_only()` (or `ReadSignal::from(signal)`) gives a `ReadSignal<T>`: the same reads, no writes. Services hand out `ReadSignal`s, so only the service writes its state. Each `each` item view receives its item as a `ReadSignal`.
+
+## Plain values: `StoredValue`
+
+A `StoredValue<T>` is a signal without the reactivity: a `Copy` handle to a value that closures share, which is never tracked and notifies nobody. Use it for data that never drives an update but is not `Copy` itself, such as a list read once when a view is built, or a connection a service keeps behind its handle.
+
+```rust
+use shellous::StoredValue;
+
+let files = StoredValue::new(vec!["a.jpg".to_owned(), "b.jpg".to_owned()]);
+let count = files.with(Vec::len);             // borrow
+let on_click = move || println!("{:?}", files.get()); // clone (T: Clone)
+```
+
+Like a signal, it belongs to the current owner and is disposed with it.
 
 ## Subscribing without an effect
 

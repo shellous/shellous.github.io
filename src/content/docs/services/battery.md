@@ -10,7 +10,7 @@ It needs the `battery` feature, which is on by default.
 ```rust
 use shellous::{App, BatteryService, text};
 
-let mut app = App::new()?;
+let app = App::new()?;
 let battery = app.service(BatteryService::default())?;
 let label = text(move || format!("{}%", battery.percent().get()));
 ```
@@ -21,7 +21,7 @@ let label = text(move || format!("{}%", battery.percent().get()));
 impl Battery {
     pub fn present(&self) -> ReadSignal<bool>;
     pub fn percent(&self) -> ReadSignal<u8>;
-    pub fn status(&self) -> ReadSignal<BatteryStatus>;
+    pub fn status(&self) -> ReadSignal<Status>; // shellous::battery::Status
     pub fn on_ac(&self) -> ReadSignal<bool>;
     pub fn time_left(&self) -> ReadSignal<Option<Duration>>;
 }
