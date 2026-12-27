@@ -38,10 +38,13 @@ pub use shellous_wayland::{
 };
 pub type BoxError = Box<dyn Error>;
 pub fn image_file<M>(path: impl IntoProp<Option<PathBuf>, M>) -> Element;
+pub fn thumbnail_file<M>(path: impl IntoProp<Option<PathBuf>, M>) -> Element;
 pub fn resource<S, T>(source: impl Fn() -> S + 'static, work: impl Fn(S) -> T + Send + Sync + 'static) -> ReadSignal<Option<T>> where S: PartialEq + Clone + Send + 'static, T: Send + 'static;
 pub fn resource_with<S, T>(priority: impl Fn() -> Priority + 'static, source: impl Fn() -> S + 'static, work: impl Fn(S) -> T + Send + Sync + 'static) -> ReadSignal<Option<T>> where S: PartialEq + Clone + Send + 'static, T: Send + 'static;
 pub fn spawn_blocking<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static, done: impl FnOnce(T) + 'static) -> Task;
 pub fn spawn_io<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static, done: impl FnOnce(T) + 'static) -> Task;
+pub fn interval(period: Duration, f: impl FnMut() + 'static) -> Timeout;
+pub fn timeout(delay: Duration, f: impl FnOnce() + 'static) -> Timeout;
 
 // @section shellous::App
 pub struct App<D: 'static = ()> { .. }
@@ -118,14 +121,26 @@ impl Task {
 }
 impl Debug for Task {}
 
+// @section shellous::Timeout
+#[derive(Clone)]
+pub struct Timeout(_);
+impl Timeout {
+    pub fn cancel(&self);
+    pub fn is_pending(&self) -> bool;
+}
+impl Debug for Timeout {}
+
 // @section shellous::logging
 pub const ENV_VAR: &str;
 pub fn init();
 pub fn init_with_default(default: LevelFilter);
 
 // @section shellous::task
-pub fn install<D: 'static>(handle: &LoopHandle<'static, D>) -> Result<(), Error>;
 pub fn tune_allocator(on: bool);
+pub fn install<D: 'static>(handle: &LoopHandle<'static, D>) -> Result<(), Error>;
+
+// @section shellous::timer
+pub fn install<D: 'static>(handle: &LoopHandle<'static, D>);
 
 // @section shellous::prelude
 pub use crate::{
@@ -135,11 +150,11 @@ pub use crate::{
     Layer, LayerAnchor, LayerConfig, Length, Look, Margin, Memo,
     Modifiers, OutputInfo, Priority, ReadSignal, Rgba, Scroll,
     ScrollEvent, ScrollHandle, Signal, Size, Spring,
-    StoredValue, Task, ToplevelConfig, Transition, View,
-    Visible, animated, batch, column, each, effect, either,
-    fill, fillet, fit, image, image_file, keyed, look, memo,
-    motion, on_cleanup, pct, rect, resource, resource_with, row,
-    scroll_x, scroll_xy, scroll_y, set_default_font, show,
-    signal, spacer, spawn_blocking, spawn_io, text, untrack,
-    zstack,
+    StoredValue, Task, Timeout, ToplevelConfig, Transition,
+    View, Visible, animated, batch, column, each, effect,
+    either, fill, fillet, fit, image, image_file, interval,
+    keyed, look, memo, motion, on_cleanup, pct, rect, resource,
+    resource_with, row, scroll_x, scroll_xy, scroll_y,
+    set_default_font, show, signal, spacer, spawn_blocking,
+    spawn_io, text, thumbnail_file, timeout, untrack, zstack,
 };

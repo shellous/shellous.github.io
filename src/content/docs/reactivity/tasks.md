@@ -133,5 +133,6 @@ Turn it off if your program tunes malloc itself, or makes many short-lived alloc
 
 ## Other ways to wait
 
-- **Timers, channels, file descriptors:** [`App::insert_source`](/concepts/app/#event-sources) with any calloop source.
+- **A delay or a period:** [`timeout` and `interval`](/reactivity/timers/), cancelled with their scope like tasks.
+- **Channels, file descriptors, sockets:** [`App::insert_source`](/concepts/app/#event-sources) with any calloop source.
 - **System state:** a [service](/services/overview/), which wakes on the system's own notifications.

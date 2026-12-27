@@ -55,7 +55,7 @@ The view closes its own surface by writing `open.set(false)`. The change applies
 ```rust include="examples/wallpaper.rs" item="fn cell"
 ```
 
-Each thumbnail is an `image_file`, so it decodes only while it is on screen or near it, at its buffer size, with the cells on screen ahead of the ones only near. Scrolled far away, the image is dropped, freeing its texture. `scroll_into_view(is_selected)` keeps the keyboard selection visible.
+Each thumbnail is a [`thumbnail_file`](/ui/images/#thumbnails-of-big-files): after the first time, it loads from the shared thumbnail cache, so even big photos show at once. Like `image_file`, it decodes only while it is on screen or near it, at its buffer size, with the cells on screen ahead of the ones only near. Scrolled far away, the image is dropped, freeing its texture. `scroll_into_view(is_selected)` keeps the keyboard selection visible.
 
 The outline is a tweened border (`.border(outline.tween(120), outline_color.tween(120))`), and the wallpaper in use gets a green dot.
 

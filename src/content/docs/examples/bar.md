@@ -14,14 +14,14 @@ The surface itself is transparent. Three dark panels hang from the screen's top 
 
 ## `main`
 
-```rust include="examples/bar.rs" from="fn main()" to="let power = app" end="statement"
+```rust include="examples/bar.rs" from="fn main()" to="// update clock"
 ```
 
 - The font is embedded with `include_bytes!`, so there is no file lookup at startup.
-- `clock` is created in `main`, outside any view, so it is shared by every monitor's bar and lives for the whole program.
 - Both services are **optional**: on a compositor without a backend, the bar still shows the clock and battery.
+- `clock` is created in `main`, outside any view, so it is shared by every monitor's bar and lives for the whole program. `tick` starts its timer after `App::new`, because timers run on the app's loop (see [Clock](#clock)).
 
-```rust include="examples/bar.rs" from="// Wakes once a minute" to=".run()?;"
+```rust include="examples/bar.rs" from="app.per_output(" to=".run()?;"
 ```
 
 The surface is `R` pixels taller than its exclusive zone. The extra strip holds the fillets that round the screen's top corners. Because the [input region follows what the view paints](/concepts/surfaces/#scale-size-and-regions), clicks on the transparent parts of that strip reach the windows below.
@@ -49,7 +49,12 @@ The right panel has `.width(fit().animate(motion::NORMAL)).justify(Justify::End)
 
 ## Clock
 
-`text(clock)` binds the text directly to the signal: a fixed subscription, no effect. When the timer sets it, that text node and its ancestors are re-measured and the changed region is repainted. The timer is scheduled for the next minute boundary, not every second.
+```rust include="examples/bar.rs" item="fn tick"
+```
+
+Each tick sets the clock and schedules the next one with [`timeout`](/reactivity/timers/), computing the delay from the wall clock. The bar wakes once a minute, on the minute, and stays on it after the system clock changes or the machine resumes from suspend, which a fixed `interval` would not.
+
+`text(clock)` binds the text directly to the signal: a fixed subscription, no effect. When the timer sets it, that text node and its ancestors are re-measured and the changed region is repainted.
 
 ## Battery indicator
 

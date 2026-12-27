@@ -113,16 +113,16 @@ where
     F: FnMut(S::Event, &mut S::Metadata, &mut Shell, &mut D) -> S::Ret + 'static;
 ```
 
-Adds any calloop source to the loop: a timer, a channel, a file descriptor, a socket. Signal writes inside `callback` are batched. A timer that fires on each minute boundary:
+Adds any calloop source to the loop: a channel, a file descriptor, a socket. Signal writes inside `callback` are batched.
+
+For timers, use [`timeout` and `interval`](/reactivity/timers/) instead: they belong to the view that created them and are cancelled with it. A timer that fires once:
 
 ```rust
-use shellous::calloop::timer::{TimeoutAction, Timer};
+use std::time::Duration;
+use shellous::timeout;
 
-app.insert_source(Timer::from_duration(until_next_minute), move |_, _, _, _| {
-    let (now, until_next) = clock_now();
-    clock.set(now);
-    TimeoutAction::ToDuration(until_next)
-})?;
+let app = App::new()?;
+timeout(Duration::from_secs(2), move || shown.set(false));
 ```
 
 For CPU-heavy or blocking work (decoding, big files), use [tasks](/reactivity/tasks/) instead. They run on worker threads and deliver results back to the loop.

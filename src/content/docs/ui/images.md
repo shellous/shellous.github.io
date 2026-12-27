@@ -63,6 +63,25 @@ let thumb = image_file(Some(PathBuf::from("a.png"))).size(224, 126);
 
 Each view decodes its own copy: two views of the same file decode it twice.
 
+## Thumbnails of big files
+
+```rust
+pub fn thumbnail_file<M>(path: impl IntoProp<Option<PathBuf>, M>) -> Element
+```
+
+An `image_file` that goes through the [freedesktop thumbnail cache](https://specifications.freedesktop.org/thumbnail-spec/latest/) (`$XDG_CACHE_HOME/thumbnails`, by default `~/.cache/thumbnails`), the one file managers such as Nautilus, Thunar and Dolphin share. Use it for grids of photos or wallpapers:
+
+```rust
+let thumb = thumbnail_file(Some(PathBuf::from("photo.jpg"))).size(224, 126).radius(8);
+```
+
+- **The first time** a file is shown, it is decoded as usual, and a thumbnail of it is saved at the smallest of the spec's sizes (128, 256, 512 or 1024 px) that shows it sharply in the view's box.
+- **From then on**, and for files a file manager already made thumbnails of, the thumbnail is decoded instead. A 30 MB photo shows in milliseconds rather than the half second or more it takes to read through all of it.
+- **Kept fresh.** A thumbnail is valid while the file's modification time is the one it was made from, so an edited file gets a new one.
+- **Skipped when it would not help.** Boxes over 1024 px, and files not much bigger than their thumbnail, load like `image_file`. A thumbnail that cannot be saved is logged, not an error.
+
+The cache is also available without views, as `shellous_image::thumbnails::{lookup, create}`. Both block, so call them on a worker.
+
 ## Decoding off the loop
 
 For the decoded `Image` itself, to show it in several places or to read its size, decode it on a worker with [`resource`](/reactivity/tasks/#resource). The result arrives as a signal, and the previous image stays up until the new one is ready:

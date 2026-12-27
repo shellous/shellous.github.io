@@ -1,7 +1,6 @@
 use std::error::Error;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use shellous::calloop::timer::{TimeoutAction, Timer};
 use shellous::prelude::*;
 
 // docs:start font
@@ -17,6 +16,15 @@ fn clock_now() -> (String, Duration) {
     let secs = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs();
     let (h, m) = ((secs / 3600) % 24, (secs / 60) % 60);
     (format!("{h:02}:{m:02}"), Duration::from_secs(60 - secs % 60))
+}
+
+/// Sets `clock` in `after`, then again on each following minute.
+fn tick(clock: Signal<String>, after: Duration) {
+    timeout(after, move || {
+        let (now, until_next) = clock_now();
+        clock.set(now);
+        tick(clock, until_next);
+    });
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -56,12 +64,9 @@ fn main() -> Result<(), Box<dyn Error>> {
         },
     );
 
-    // Fires on each minute boundary.
-    app.insert_source(Timer::from_duration(until_next), move |_, _, _, _| {
-        let (now, until_next) = clock_now();
-        clock.set(now);
-        TimeoutAction::ToDuration(until_next)
-    })?;
+    // Wakes on each minute boundary. Timers need the app's loop, so this
+    // comes after `App::new`.
+    tick(clock, until_next);
 
     app.run()?;
     Ok(())

@@ -45,7 +45,7 @@ shellous is a Cargo workspace of several crates. The `shellous` facade re-export
 
 The path of a change, using the bar's clock, `text(clock)`, when the minute timer fires:
 
-1. **Source.** The calloop timer wakes the loop. Its callback runs inside a `batch` and calls `clock.set(..)`.
+1. **Source.** The clock's [`timeout`](/reactivity/timers/) wakes the loop. Its callback runs inside a `batch`, calls `clock.set(..)` and schedules the next minute.
 2. **Reactive flush.** When the batch ends, the signal's subscribers run. `text(clock)` has a fixed subscription, so it is one call, which writes the new string into the text node.
 3. **Invalidation.** Text content is a layout prop. The node is re-measured, then its ancestors up to the root, and the display list is rebuilt. A paint-only change (say, a color) would patch only that node's quads.
 4. **Damage.** The tree compares old and new primitives per node, and collects the changed rectangles.
@@ -65,7 +65,7 @@ The loop wakes only for these sources:
 | --- | --- |
 | Compositor events | Configure, input, output changes, frame callbacks while animating |
 | Service sockets | Hyprland's event stream, kernel uevents, the clipboard service's Wayland connection and its transfer pipes |
-| Timers | Added with `insert_source` (a clock on the minute), by services (the battery refresh, once a minute by default; the clipboard's transfer timeouts), and key repeat while a key is held |
+| Timers | Added with [`timeout` and `interval`](/reactivity/timers/) (a clock on the minute), by services (the battery refresh, once a minute by default; the clipboard's transfer timeouts), and key repeat while a key is held |
 | Worker results | A decoded image arriving |
 
 `App::run` uses no timeout, does not poll, and requests no frames for surfaces that are not animating.

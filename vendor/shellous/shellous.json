@@ -1,5 +1,5 @@
 {
-	"version": "0.4.0",
+	"version": "0.4.2",
 	"features": [
 		{
 			"name": "logging",
@@ -26,6 +26,7 @@
 	"modules": [
 		"logging",
 		"task",
+		"timer",
 		"calloop",
 		"battery",
 		"clipboard",
@@ -40,7 +41,7 @@
 	"crates": [
 		{
 			"name": "shellous",
-			"version": "0.4.0",
+			"version": "0.4.2",
 			"description": "A framework for building Wayland shells in Rust."
 		},
 		{
@@ -65,7 +66,7 @@
 		},
 		{
 			"name": "shellous-image",
-			"version": "0.1.0",
+			"version": "0.1.1",
 			"description": "Image handles, decoding, downscaling, and pixel transfer to the renderer."
 		},
 		{

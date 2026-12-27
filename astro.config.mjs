@@ -69,6 +69,7 @@ export default defineConfig({
 						'reactivity/props',
 						'reactivity/ownership',
 						'reactivity/tasks',
+						'reactivity/timers',
 					],
 				},
 				{

@@ -138,6 +138,7 @@ fn tasks_and_images() {
     let wallpaper = signal(Some(PathBuf::from("wall.jpg")));
     let view = image_file(wallpaper).size(320, 180).radius(12);
     let thumb = image_file(Some(PathBuf::from("a.png"))).size(224, 126);
+    let cached = thumbnail_file(Some(PathBuf::from("photo.jpg"))).size(224, 126).radius(8);
     let seen = signal(None::<Visible>);
     let picture = resource_with(
         move || if seen.get().is_some_and(|v| v.on_screen) { Priority::Normal } else { Priority::Low },
@@ -151,6 +152,19 @@ fn tasks_and_images() {
     let task = spawn_blocking(|| (), |()| {});
     task.set_priority(Priority::High);
     let _ = (task.is_pending(), Priority::default());
+}
+
+fn osd(level: ReadSignal<u8>) -> impl View {
+    let shown = signal(true);
+    timeout(Duration::from_secs(2), move || shown.set(false));
+    show(shown, move || text(move || format!("{}%", level.get())))
+}
+
+fn timers() {
+    let ticks = signal(0u32);
+    let every: Timeout = interval(Duration::from_secs(5), move || ticks.update(|n| *n += 1));
+    let _ = every.is_pending();
+    every.cancel();
 }
 
 fn battery_cfg() { let _ = BatteryService::default().refresh(Some(Duration::from_secs(30))).sysfs_root("/sys/class/power_supply"); }

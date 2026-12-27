@@ -46,7 +46,7 @@ A bar appears at the top of every monitor and reserves 32 pixels, so windows til
 - **The view closure runs once per monitor.** `row()`, `text()` and `rect()` describe a tree that is built once and then kept.
 - **`text(clock)`** binds the text to a signal. When the timer calls `clock.set(..)`, that text node and its ancestors are re-measured, and the region whose drawing changed is repainted.
 - **`(move || ...).spring()`** makes the width an animated value. The closure gives the target width, and the spring moves toward it. Intermediate frames are stepped in the tree without signal writes or effects.
-- **`insert_source`** adds a calloop timer to the loop. Between ticks, and without pointer input, the process stays blocked in the event loop.
+- **`timeout`** schedules `tick` for the next minute boundary, and each tick schedules the next one ([Timers](/reactivity/timers/)). Timers run on the app's loop, so `tick` is first called after `App::new`. Between ticks, and without pointer input, the process stays blocked in the event loop.
 
 ## Next steps
 

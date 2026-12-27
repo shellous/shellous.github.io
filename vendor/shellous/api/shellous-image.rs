@@ -52,3 +52,7 @@ pub struct Pixels {
 pub fn take(id: u32) -> Option<Pixels>;
 pub fn has_freed() -> bool;
 pub fn take_freed(out: &mut Vec<u32>);
+
+// @section shellous_image::thumbnails
+pub fn lookup(path: &Path, target: Size, fit: Fit) -> Option<Vec<u8>>;
+pub fn create(path: &Path, bytes: &[u8], modified: SystemTime, target: Size, fit: Fit) -> Result<Image, ImageError>;
