@@ -1,5 +1,5 @@
 {
-	"version": "0.4.2",
+	"version": "0.5.0",
 	"features": [
 		{
 			"name": "logging",
@@ -41,7 +41,7 @@
 	"crates": [
 		{
 			"name": "shellous",
-			"version": "0.4.2",
+			"version": "0.5.0",
 			"description": "A framework for building Wayland shells in Rust."
 		},
 		{
@@ -91,18 +91,18 @@
 		},
 		{
 			"name": "shellous-types",
-			"version": "0.1.0",
-			"description": "Shared common types for Shellous."
+			"version": "0.1.1",
+			"description": "Shared value types for shellous: colors, geometry and keys."
 		},
 		{
 			"name": "shellous-ui",
-			"version": "0.3.0",
+			"version": "0.4.0",
 			"description": "Retained reactive UI for shellous: views, layout, animation and input handling."
 		},
 		{
 			"name": "shellous-wayland",
-			"version": "0.1.0",
-			"description": "Wayland client integration for desktop shells, including surfaces, outputs, seats, and input handling."
+			"version": "0.1.1",
+			"description": "Wayland client for shells: layer surfaces and windows, outputs, seats and input, driven from a calloop loop."
 		}
 	]
 }

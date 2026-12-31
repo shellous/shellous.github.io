@@ -48,7 +48,7 @@ fn main() -> Result<(), shellous::Error> {
 | Layout | A flexbox-like engine: fixed, fill, fraction and fit sizes, padding, gap, align, justify |
 | Reactivity | `signal`, `memo`, `effect`, owners and cleanups, batching, glitch-free updates |
 | Animation | Springs and tweens on numbers, colors, radii and pixel lengths; enter and exit transitions |
-| Input | Click, hover, keyboard (xkb), wheel and kinetic touchpad scrolling, visibility callbacks |
+| Input | Clicks with any button and double clicks, press, drag and release, hover, per-node cursors, keyboard (xkb), wheel and kinetic touchpad scrolling, visibility callbacks |
 | Background work | `spawn_blocking`, `spawn_io` and `resource` on CPU and I/O worker pools, with priorities, cancelled with their scope; `timeout` and `interval` timers, cancelled the same way |
 | Services | Compositor (Hyprland backend built in), battery (sysfs + uevents) and clipboard history (data-control) as signals |
 | IPC | A Unix socket per shell and the `shellous msg` / `shellous list` commands |

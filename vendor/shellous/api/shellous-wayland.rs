@@ -239,6 +239,7 @@ impl Wayland {
     pub fn commit(&self, id: SurfaceId) -> Result<(), WaylandError>;
     pub fn set_opaque_region(&self, id: SurfaceId, rects: Option<&[Rect]>) -> Result<(), WaylandError>;
     pub fn set_input_region(&self, id: SurfaceId, rects: Option<&[Rect]>) -> Result<(), WaylandError>;
+    pub fn set_cursor(&self, id: SurfaceId, shape: CursorShape);
     pub fn outputs(&self) -> impl Iterator<Item = (OutputId, &OutputInfo)>;
     pub fn supports_global_shortcuts(&self) -> bool;
     pub fn register_global_shortcut(&mut self, app_id: &str, id: &str, description: &str) -> bool;

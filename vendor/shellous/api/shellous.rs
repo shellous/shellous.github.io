@@ -20,13 +20,15 @@ pub use shellous_reactive::{
 };
 pub use shellous_service::Service;
 pub use shellous_ui::{
-    Align, AlignSelf, Animate, Animated, Corner, Corners,
-    Damage, Dynamic, Easing, Element, Font, FontError, Insets,
-    IntoBind, Justify, Length, Look, Scroll, ScrollEvent,
-    ScrollHandle, Spring, Transition, Ui, View, Visible,
-    animated, column, each, either, fill, fillet, fit, image,
-    keyed, look, motion, pct, rect, row, scroll_x, scroll_xy,
-    scroll_y, set_default_font, show, spacer, text, zstack,
+    Align, AlignSelf, Animate, Animated, ClickEvent, Corner,
+    Corners, CursorShape, Damage, DragEvent, Dynamic, Easing,
+    Element, Font, FontError, Insets, IntoBind, Justify, Length,
+    Look, MouseButton, PointerEvent, PointerMove, PressEvent,
+    Scroll, ScrollEvent, ScrollHandle, Spring, Transition, Ui,
+    View, Visible, animated, column, each, either, fill, fillet,
+    fit, image, keyed, look, motion, pct, rect, row, scroll_x,
+    scroll_xy, scroll_y, set_default_font, show, spacer, text,
+    zstack,
 };
 pub use shellous_wayland::{
     IntoSurfaceConfig, KeyEvent, KeyState,
@@ -144,17 +146,19 @@ pub fn install<D: 'static>(handle: &LoopHandle<'static, D>);
 
 // @section shellous::prelude
 pub use crate::{
-    Align, AlignSelf, Animate, Animated, App, Corner, Corners,
-    Easing, Element, Fit, Font, Image, Insets, IntoBind,
-    Justify, KeyEvent, KeyState, KeyboardInteractivity, Keysym,
-    Layer, LayerAnchor, LayerConfig, Length, Look, Margin, Memo,
-    Modifiers, OutputInfo, Priority, ReadSignal, Rgba, Scroll,
-    ScrollEvent, ScrollHandle, Signal, Size, Spring,
-    StoredValue, Task, Timeout, ToplevelConfig, Transition,
-    View, Visible, animated, batch, column, each, effect,
-    either, fill, fillet, fit, image, image_file, interval,
-    keyed, look, memo, motion, on_cleanup, pct, rect, resource,
-    resource_with, row, scroll_x, scroll_xy, scroll_y,
-    set_default_font, show, signal, spacer, spawn_blocking,
-    spawn_io, text, thumbnail_file, timeout, untrack, zstack,
+    Align, AlignSelf, Animate, Animated, App, ClickEvent,
+    Corner, Corners, CursorShape, DragEvent, Easing, Element,
+    Fit, Font, Image, Insets, IntoBind, Justify, KeyEvent,
+    KeyState, KeyboardInteractivity, Keysym, Layer, LayerAnchor,
+    LayerConfig, Length, Look, Margin, Memo, Modifiers,
+    MouseButton, OutputInfo, PointerEvent, PointerMove,
+    PressEvent, Priority, ReadSignal, Rgba, Scroll, ScrollEvent,
+    ScrollHandle, Signal, Size, Spring, StoredValue, Task,
+    Timeout, ToplevelConfig, Transition, View, Visible,
+    animated, batch, column, each, effect, either, fill, fillet,
+    fit, image, image_file, interval, keyed, look, memo, motion,
+    on_cleanup, pct, rect, resource, resource_with, row,
+    scroll_x, scroll_xy, scroll_y, set_default_font, show,
+    signal, spacer, spawn_blocking, spawn_io, text,
+    thumbnail_file, timeout, untrack, zstack,
 };

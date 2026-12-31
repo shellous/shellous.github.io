@@ -15,7 +15,7 @@ description: The protocols shellous binds, how the connection joins the calloop 
 | `wp_viewporter` | 1 | no | Fractional scaling |
 | `wp_fractional_scale_manager_v1` | 1 | no | Fractional scale factors; otherwise integer scale |
 | `xdg_activation_v1` | 1 | no | Focus requests |
-| `wp_cursor_shape_manager_v1` | 1 | no | The compositor draws the cursor, so no cursor theme is loaded; without it, no cursor is set |
+| `wp_cursor_shape_manager_v1` | 1 | no | Cursor shapes (`.cursor(..)` on a node), drawn by the compositor, so no cursor theme is loaded; without it, the cursor is left as it is |
 | `zwp_linux_dmabuf_v1` | 4–5 | no | Only to learn the compositor's GPU (`main_device`), with one roundtrip |
 | `wl_seat` (v7), `wl_pointer`, `wl_keyboard` | | hot-plugged | Input |
 | `wl_output` | up to 4 | hot-plugged | Monitors; v4 adds `name` and `description` |

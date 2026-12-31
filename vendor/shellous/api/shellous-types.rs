@@ -20,6 +20,20 @@ impl Rgba {
     pub fn lerp(self, other: Self, t: f32) -> Self;
 }
 
+// @section shellous_types::CursorShape
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum CursorShape {
+    Default,
+    Pointer,
+    Text,
+    Grab,
+    Grabbing,
+    EwResize,
+    NsResize,
+    NotAllowed,
+    Wait,
+}
+
 // @section shellous_types::Corner
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Corner {

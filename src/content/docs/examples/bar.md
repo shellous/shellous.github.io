@@ -37,7 +37,7 @@ Each bar shows the workspaces on its own monitor. `active_workspace_on` follows 
 ```
 
 - `is_active` is a **per-pill memo**. Switching workspace changes `active`, but only the two pills whose `is_active` flips update their props.
-- The width **springs** between 20 and 36 px, and the background and text colors cross-fade over 200 ms. Clicking a pill switches workspace; the pill animates once the compositor confirms.
+- The width **springs** between 20 and 36 px, and the background and text colors cross-fade over 200 ms. Pressing a pill switches workspace: it uses `on_press`, so it reacts as the button goes down instead of on release. The pill animates once the compositor confirms.
 - A red dot marks workspaces with a fullscreen window: `show(fullscreen, || rect()...)`, layered on the pill with a `zstack`.
 
 ## Window title

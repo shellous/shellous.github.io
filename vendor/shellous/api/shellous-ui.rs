@@ -2,7 +2,7 @@
 pub use shellous_image::{Fit, Image, ImageError};
 pub use shellous_text::{Font, FontError, set_default_font};
 pub use shellous_types::{
-    Corner, KeyEvent, KeyState, Keysym, Modifiers,
+    Corner, CursorShape, KeyEvent, KeyState, Keysym, Modifiers,
 };
 pub fn animated<S>(source: S, transition: impl Into<Transition>) -> Animated<S>;
 pub fn look() -> Look;
@@ -222,6 +222,13 @@ pub enum Length {
 }
 impl Interpolate for Length {}
 
+// @section shellous_ui::ClickEvent
+#[derive(Debug)]
+pub struct ClickEvent {
+    pub pointer: PointerEvent,
+    pub count: u32,
+}
+
 // @section shellous_ui::Damage
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Damage<'a> {
@@ -230,11 +237,51 @@ pub enum Damage<'a> {
     Full,
 }
 
+// @section shellous_ui::DragEvent
+#[derive(Debug)]
+pub struct DragEvent {
+    pub pointer: PointerEvent,
+    pub dx: f32,
+    pub dy: f32,
+}
+
+// @section shellous_ui::MouseButton
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MouseButton {
+    Left,
+    Right,
+    Middle,
+    Back,
+    Forward,
+    Other(u32),
+}
+
 // @section shellous_ui::NodeId
 #[derive(Copy, Clone, Default, Eq, PartialEq, Ord, PartialOrd, Hash, Debug)]
 pub struct NodeId(_);
 impl From<KeyData> for NodeId {}
 impl Key for NodeId {}
+
+// @section shellous_ui::PointerEvent
+#[derive(Debug)]
+pub struct PointerEvent {
+    pub button: MouseButton,
+    pub x: f32,
+    pub y: f32,
+}
+
+// @section shellous_ui::PointerMove
+#[derive(Debug)]
+pub struct PointerMove {
+    pub x: f32,
+    pub y: f32,
+}
+
+// @section shellous_ui::PressEvent
+#[derive(Debug)]
+pub struct PressEvent {
+    pub pointer: PointerEvent,
+}
 
 // @section shellous_ui::ScrollEvent
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -279,7 +326,8 @@ impl Ui {
     pub fn refresh_hover(&mut self);
     pub fn pointer_move(&mut self, x: f64, y: f64);
     pub fn pointer_leave(&mut self);
-    pub fn pointer_button(&mut self, button: u32, pressed: bool) -> bool;
+    pub fn pointer_button(&mut self, code: u32, pressed: bool, time: u32) -> bool;
+    pub fn cursor_changed(&mut self) -> Option<CursorShape>;
     pub fn key(&mut self, key: &KeyEvent) -> bool;
     pub fn input_region_changed(&mut self) -> Option<&[Rect]>;
     pub fn stats(&self) -> UiStats;
@@ -318,7 +366,13 @@ impl Element {
     pub fn font_size<M>(self, v: impl IntoBind<f32, M>) -> Self;
     pub fn color<M>(self, v: impl IntoBind<Rgba, M>) -> Self;
     pub fn fit<M>(self, v: impl IntoBind<Fit, M>) -> Self;
+    pub fn cursor<M>(self, v: impl IntoBind<CursorShape, M>) -> Self;
     pub fn on_click(self, f: impl Fn() + 'static) -> Self;
+    pub fn on_button(self, f: impl Fn(&ClickEvent) -> bool + 'static) -> Self;
+    pub fn on_press(self, f: impl Fn(&PressEvent) -> bool + 'static) -> Self;
+    pub fn on_release(self, f: impl Fn(&PressEvent) + 'static) -> Self;
+    pub fn on_drag(self, f: impl Fn(&DragEvent) + 'static) -> Self;
+    pub fn on_pointer_move(self, f: impl Fn(&PointerMove) + 'static) -> Self;
     pub fn on_hover(self, f: impl Fn(bool) + 'static) -> Self;
     pub fn on_key(self, f: impl Fn(&KeyEvent) -> bool + 'static) -> Self;
     pub fn on_scroll(self, f: impl Fn(&ScrollEvent) -> bool + 'static) -> Self;
